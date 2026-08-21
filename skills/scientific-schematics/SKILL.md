@@ -1,22 +1,29 @@
 ---
 name: scientific-schematics
-description: Create publication-quality scientific diagrams using Nano Banana 2 AI with smart iterative refinement. Uses Gemini 3.1 Pro Preview for quality review. Only regenerates if quality is below threshold for your document type. Specialized in neural network architectures, system diagrams, flowcharts, biological pathways, and complex scientific visualizations.
+description: Create publication-quality scientific diagrams using Nano Banana 2 AI with smart iterative refinement. Uses Gemini 3.6 Flash for quality review. Only regenerates if quality is below threshold for your document type. Specialized in neural network architectures, system diagrams, flowcharts, biological pathways, and complex scientific visualizations.
 allowed-tools: Read Write Edit Bash
 license: MIT license
 metadata:
-    skill-author: K-Dense Inc.
+  version: "1.6"
+  skill-author: K-Dense Inc.
+  openclaw:
+    primaryEnv: OPENROUTER_API_KEY
+    envVars:
+    - name: OPENROUTER_API_KEY
+      required: false
+      description: OpenRouter API key for the skill's LLM-powered steps.
 ---
 
 # Scientific Schematics and Diagrams
 
 ## Overview
 
-Scientific schematics and diagrams transform complex concepts into clear visual representations for publication. **This skill uses Nano Banana 2 AI for diagram generation with Gemini 3.1 Pro Preview quality review.**
+Scientific schematics and diagrams transform complex concepts into clear visual representations for publication. **This skill uses Nano Banana 2 AI for diagram generation with Gemini 3.6 Flash quality review.**
 
 **How it works:**
 - Describe your diagram in natural language
 - Nano Banana 2 generates publication-quality images automatically
-- **Gemini 3.1 Pro Preview reviews quality** against document-type thresholds
+- **Gemini 3.6 Flash reviews quality** against document-type thresholds
 - **Smart iteration**: Only regenerates if quality is below threshold
 - Publication-ready output in minutes
 - No coding, templates, or manual drawing required
@@ -35,6 +42,10 @@ Scientific schematics and diagrams transform complex concepts into clear visual 
 | default | 7.5/10 | General purpose |
 
 **Simply describe what you want, and Nano Banana 2 creates it.** All diagrams are stored in the figures/ subfolder and referenced in papers/posters.
+
+**What the output is:** a raster PNG at whatever resolution the image model returns. This skill has
+no vector path and no DPI control — if a journal demands PDF, EPS, or 300 dpi TIFF, convert the PNG
+downstream and check the result at final print size.
 
 ## Quick Start: Generate Any Diagram
 
@@ -56,7 +67,7 @@ python scripts/generate_schematic.py "Complex circuit diagram with op-amp, resis
 
 **What happens behind the scenes:**
 1. **Generation 1**: Nano Banana 2 creates initial image following scientific diagram best practices
-2. **Review 1**: **Gemini 3.1 Pro Preview** evaluates quality against document-type threshold
+2. **Review 1**: **Gemini 3.6 Flash** evaluates quality against document-type threshold
 3. **Decision**: If quality >= threshold → **DONE** (no more iterations needed!)
 4. **If below threshold**: Improved prompt based on critique, regenerate
 5. **Repeat**: Until quality meets threshold OR max iterations reached
@@ -67,7 +78,14 @@ python scripts/generate_schematic.py "Complex circuit diagram with op-amp, resis
 - ✅ Faster turnaround for presentations/posters
 - ✅ Appropriate quality for each use case
 
-**Output**: Versioned images plus a detailed review log with quality scores, critiques, and early-stop information.
+**Output**: Versioned images (`name_v1.png`, `name_v2.png`), a copy of the winner at the path you
+asked for, and `name_review_log.json` with the score, critique, and early-stop reason per iteration.
+
+**When the review cannot run** — a rate limit, a content filter, a reviewer that answers in some
+unexpected shape — the image is still generated and saved, but no score is invented for it. The log
+records `"score": null` and `"reviewed": false` with the reason in `"review_error"`, and the run
+prints `Review unavailable — image kept, quality not verified`. Treat that image as unchecked and
+look at it yourself; re-running is worth a try, since the failure is usually transient.
 
 ### Configuration
 
@@ -77,6 +95,11 @@ export OPENROUTER_API_KEY='your_api_key_here'
 ```
 
 Get an API key at: https://openrouter.ai/keys
+
+**Data leaves the machine.** Your prompt is sent to OpenRouter to generate the image, and the
+generated image is sent back to OpenRouter for the quality review. Both are subject to OpenRouter's
+data policies and those of the underlying model providers. Do not describe unpublished data,
+patient information, or anything under embargo in the prompt.
 
 ### AI Generation Best Practices
 
@@ -150,258 +173,17 @@ python scripts/generate_schematic.py "your diagram description" -o output.png
 
 ---
 
-# AI Generation Mode (Nano Banana 2 + Gemini 3.1 Pro Preview Review)
+# AI Generation Mode (Nano Banana 2 + Gemini 3.6 Flash Review)
 
-## Smart Iterative Refinement Workflow
+## Smart Iterative Refinement, Advanced Usage, and Examples
 
-The AI generation system uses **smart iteration** - it only regenerates if quality is below the threshold for your document type:
+The generate-review-refine loop, the Python API and command-line options, prompt
+engineering guidance, and four worked examples (CONSORT flowchart, neural network
+architecture, biological pathway, system architecture) are in
+[references/iterative_refinement.md](references/iterative_refinement.md).
 
-### How Smart Iteration Works
-
-```
-┌─────────────────────────────────────────────────────┐
-│  1. Generate image with Nano Banana 2             │
-│                    ↓                                │
-│  2. Review quality with Gemini 3.1 Pro Preview                │
-│                    ↓                                │
-│  3. Score >= threshold?                             │
-│       YES → DONE! (early stop)                      │
-│       NO  → Improve prompt, go to step 1            │
-│                    ↓                                │
-│  4. Repeat until quality met OR max iterations      │
-└─────────────────────────────────────────────────────┘
-```
-
-### Iteration 1: Initial Generation
-**Prompt Construction:**
-```
-Scientific diagram guidelines + User request
-```
-
-**Output:** `diagram_v1.png`
-
-### Quality Review by Gemini 3.1 Pro Preview
-
-Gemini 3.1 Pro Preview evaluates the diagram on:
-1. **Scientific Accuracy** (0-2 points) - Correct concepts, notation, relationships
-2. **Clarity and Readability** (0-2 points) - Easy to understand, clear hierarchy
-3. **Label Quality** (0-2 points) - Complete, readable, consistent labels
-4. **Layout and Composition** (0-2 points) - Logical flow, balanced, no overlaps
-5. **Professional Appearance** (0-2 points) - Publication-ready quality
-
-**Example Review Output:**
-```
-SCORE: 8.0
-
-STRENGTHS:
-- Clear flow from top to bottom
-- All phases properly labeled
-- Professional typography
-
-ISSUES:
-- Participant counts slightly small
-- Minor overlap on exclusion box
-
-VERDICT: ACCEPTABLE (for poster, threshold 7.0)
-```
-
-### Decision Point: Continue or Stop?
-
-| If Score... | Action |
-|-------------|--------|
-| >= threshold | **STOP** - Quality is good enough for this document type |
-| < threshold | Continue to next iteration with improved prompt |
-
-**Example:**
-- For a **poster** (threshold 7.0): Score of 7.5 → **DONE after 1 iteration!**
-- For a **journal** (threshold 8.5): Score of 7.5 → Continue improving
-
-### Subsequent Iterations (Only If Needed)
-
-If quality is below threshold, the system:
-1. Extracts specific issues from Gemini 3.1 Pro Preview's review
-2. Enhances the prompt with improvement instructions
-3. Regenerates with Nano Banana 2
-4. Reviews again with Gemini 3.1 Pro Preview
-5. Repeats until threshold met or max iterations reached
-
-### Review Log
-All iterations are saved with a JSON review log that includes early-stop information:
-```json
-{
-  "user_prompt": "CONSORT participant flow diagram...",
-  "doc_type": "poster",
-  "quality_threshold": 7.0,
-  "iterations": [
-    {
-      "iteration": 1,
-      "image_path": "figures/consort_v1.png",
-      "score": 7.5,
-      "needs_improvement": false,
-      "critique": "SCORE: 7.5\nSTRENGTHS:..."
-    }
-  ],
-  "final_score": 7.5,
-  "early_stop": true,
-  "early_stop_reason": "Quality score 7.5 meets threshold 7.0 for poster"
-}
-```
-
-**Note:** With smart iteration, you may see only 1 iteration instead of the full 2 if quality is achieved early!
-
-## Advanced AI Generation Usage
-
-### Python API
-
-```python
-from scripts.generate_schematic_ai import ScientificSchematicGenerator
-
-# Initialize generator
-generator = ScientificSchematicGenerator(
-    api_key="your_openrouter_key",
-    verbose=True
-)
-
-# Generate with iterative refinement (max 2 iterations)
-results = generator.generate_iterative(
-    user_prompt="Transformer architecture diagram",
-    output_path="figures/transformer.png",
-    iterations=2
-)
-
-# Access results
-print(f"Final score: {results['final_score']}/10")
-print(f"Final image: {results['final_image']}")
-
-# Review individual iterations
-for iteration in results['iterations']:
-    print(f"Iteration {iteration['iteration']}: {iteration['score']}/10")
-    print(f"Critique: {iteration['critique']}")
-```
-
-### Command-Line Options
-
-```bash
-# Basic usage (default threshold 7.5/10)
-python scripts/generate_schematic.py "diagram description" -o output.png
-
-# Specify document type for appropriate quality threshold
-python scripts/generate_schematic.py "diagram" -o out.png --doc-type journal      # 8.5/10
-python scripts/generate_schematic.py "diagram" -o out.png --doc-type conference   # 8.0/10
-python scripts/generate_schematic.py "diagram" -o out.png --doc-type poster       # 7.0/10
-python scripts/generate_schematic.py "diagram" -o out.png --doc-type presentation # 6.5/10
-
-# Custom max iterations (1-2)
-python scripts/generate_schematic.py "complex diagram" -o diagram.png --iterations 2
-
-# Verbose output (see all API calls and reviews)
-python scripts/generate_schematic.py "flowchart" -o flow.png -v
-
-# Provide API key via flag
-python scripts/generate_schematic.py "diagram" -o out.png --api-key "sk-or-v1-..."
-
-# Combine options
-python scripts/generate_schematic.py "neural network" -o nn.png --doc-type journal --iterations 2 -v
-```
-
-### Prompt Engineering Tips
-
-**1. Be Specific About Layout:**
-```
-✓ "Flowchart with vertical flow, top to bottom"
-✓ "Architecture diagram with encoder on left, decoder on right"
-✓ "Circular pathway diagram with clockwise flow"
-```
-
-**2. Include Quantitative Details:**
-```
-✓ "Neural network with input layer (784 nodes), hidden layer (128 nodes), output (10 nodes)"
-✓ "Flowchart showing n=500 screened, n=150 excluded, n=350 randomized"
-✓ "Circuit with 1kΩ resistor, 10µF capacitor, 5V source"
-```
-
-**3. Specify Visual Style:**
-```
-✓ "Minimalist block diagram with clean lines"
-✓ "Detailed biological pathway with protein structures"
-✓ "Technical schematic with engineering notation"
-```
-
-**4. Request Specific Labels:**
-```
-✓ "Label all arrows with activation/inhibition"
-✓ "Include layer dimensions in each box"
-✓ "Show time progression with timestamps"
-```
-
-**5. Mention Color Requirements:**
-```
-✓ "Use colorblind-friendly colors"
-✓ "Grayscale-compatible design"
-✓ "Color-code by function: blue for input, green for processing, red for output"
-```
-
-## AI Generation Examples
-
-### Example 1: CONSORT Flowchart
-```bash
-python scripts/generate_schematic.py \
-  "CONSORT participant flow diagram for randomized controlled trial. \
-   Start with 'Assessed for eligibility (n=500)' at top. \
-   Show 'Excluded (n=150)' with reasons: age<18 (n=80), declined (n=50), other (n=20). \
-   Then 'Randomized (n=350)' splits into two arms: \
-   'Treatment group (n=175)' and 'Control group (n=175)'. \
-   Each arm shows 'Lost to follow-up' (n=15 and n=10). \
-   End with 'Analyzed' (n=160 and n=165). \
-   Use blue boxes for process steps, orange for exclusion, green for final analysis." \
-  -o figures/consort.png
-```
-
-### Example 2: Neural Network Architecture
-```bash
-python scripts/generate_schematic.py \
-  "Transformer encoder-decoder architecture diagram. \
-   Left side: Encoder stack with input embedding, positional encoding, \
-   multi-head self-attention, add & norm, feed-forward, add & norm. \
-   Right side: Decoder stack with output embedding, positional encoding, \
-   masked self-attention, add & norm, cross-attention (receiving from encoder), \
-   add & norm, feed-forward, add & norm, linear & softmax. \
-   Show cross-attention connection from encoder to decoder with dashed line. \
-   Use light blue for encoder, light red for decoder. \
-   Label all components clearly." \
-  -o figures/transformer.png --iterations 2
-```
-
-### Example 3: Biological Pathway
-```bash
-python scripts/generate_schematic.py \
-  "MAPK signaling pathway diagram. \
-   Start with EGFR receptor at cell membrane (top). \
-   Arrow down to RAS (with GTP label). \
-   Arrow to RAF kinase. \
-   Arrow to MEK kinase. \
-   Arrow to ERK kinase. \
-   Final arrow to nucleus showing gene transcription. \
-   Label each arrow with 'phosphorylation' or 'activation'. \
-   Use rounded rectangles for proteins, different colors for each. \
-   Include membrane boundary line at top." \
-  -o figures/mapk_pathway.png
-```
-
-### Example 4: System Architecture
-```bash
-python scripts/generate_schematic.py \
-  "IoT system architecture block diagram. \
-   Bottom layer: Sensors (temperature, humidity, motion) in green boxes. \
-   Middle layer: Microcontroller (ESP32) in blue box. \
-   Connections to WiFi module (orange box) and Display (purple box). \
-   Top layer: Cloud server (gray box) connected to mobile app (light blue box). \
-   Show data flow arrows between all components. \
-   Label connections with protocols: I2C, UART, WiFi, HTTPS." \
-  -o figures/iot_architecture.png
-```
-
----
+The loop stops as soon as the review passes, so a simple diagram usually costs one
+iteration; only complex figures use the full budget.
 
 ## Command-Line Usage
 
@@ -422,21 +204,26 @@ python scripts/generate_schematic.py "diagram" -o out.png -v
 
 ## Best Practices Summary
 
-### Design Principles
+### Design principles — ask for these in the prompt
 
 1. **Clarity over complexity** - Simplify, remove unnecessary elements
-2. **Consistent styling** - Use templates and style files
-3. **Colorblind accessibility** - Use Okabe-Ito palette, redundant encoding
-4. **Appropriate typography** - Sans-serif fonts, minimum 7-8 pt
-5. **Vector format** - Always use PDF/SVG for publication
+2. **Consistent styling** - Describe the same visual conventions across a paper's figures
+3. **Colorblind accessibility** - Ask for the Okabe-Ito palette and redundant encoding
+4. **Appropriate typography** - Sans-serif fonts, generously sized labels
+5. **Logical flow** - State the direction (left-to-right, top-to-bottom) explicitly
 
-### Technical Requirements
+The generator applies all of these by default, but naming them in your own words for the specific
+diagram works better than relying on the built-in guidelines alone.
 
-1. **Resolution** - Vector preferred, or 300+ DPI for raster
-2. **File format** - PDF for LaTeX, SVG for web, PNG as fallback
-3. **Color space** - RGB for digital, CMYK for print (convert if needed)
-4. **Line weights** - Minimum 0.5 pt, typical 1-2 pt
-5. **Text size** - 7-8 pt minimum at final size
+### What the pipeline cannot do
+
+1. **Vector output** - PNG only; no PDF, SVG, or EPS is produced
+2. **Resolution control** - the image model chooses; there is no DPI flag
+3. **Color space** - RGB only; convert for CMYK print workflows downstream
+4. **Exact line weights or text sizes** - describe them in the prompt, then verify by eye
+
+For a journal that requires vector art or 300+ dpi TIFF, convert the PNG after generation and check
+the result at the size it will actually be printed.
 
 ### Integration Guidelines
 
@@ -448,68 +235,49 @@ python scripts/generate_schematic.py "diagram" -o out.png -v
 
 ## Troubleshooting Common Issues
 
-### AI Generation Issues
+Generation is stochastic and iteration is capped at 2, so the levers that actually change the
+outcome are the prompt, the document type, and re-running. There is no post-processing step and no
+quality-checking library in this skill: everything you can inspect lives in the generated PNG and
+in `<name>_review_log.json`.
 
-**Problem**: Overlapping text or elements
-- **Solution**: AI generation automatically handles spacing
-- **Solution**: Increase iterations: `--iterations 2` for better refinement
+### The diagram is wrong
 
-**Problem**: Elements not connecting properly
-- **Solution**: Make your prompt more specific about connections and layout
-- **Solution**: Increase iterations for better refinement
+**Overlapping text, crowded elements, or arrows that miss their targets**
+- Name the layout in the prompt: "vertical flow, one box per row, generous spacing between stages"
+- Name the connections: "arrow from RAF to MEK labelled phosphorylation", not "show the cascade"
+- Re-run. Two runs of the same prompt differ, and a bad layout is often just an unlucky draw
 
-### Image Quality Issues
+**Content is scientifically wrong or a component is missing**
+- List the components explicitly, with counts and labels — the model will not infer them
+- Read the `critique` field in the review log: the reviewer usually names what it saw missing
 
-**Problem**: Export quality poor
-- **Solution**: AI generation produces high-quality images automatically
-- **Solution**: Increase iterations for better results: `--iterations 2`
+**Wrong text in labels, or figure numbering baked into the image**
+- The prompt already forbids "Figure 1:" captions; if one appears anyway, re-run
+- Misspelled labels are the most common failure of image models. Read every label before using it
 
-**Problem**: Elements overlap after generation
-- **Solution**: AI generation automatically handles spacing
-- **Solution**: Increase iterations: `--iterations 2` for better refinement
-- **Solution**: Make your prompt more specific about layout and spacing requirements
+### The score seems wrong
 
-### Quality Check Issues
+**Score is lower than the diagram deserves**
+- Read the critique before re-running; the reviewer's complaint is often legitimate and specific
+- The threshold, not the score, decides whether it iterates — `--doc-type journal` demands 8.5
 
-**Problem**: False positive overlap detection
-- **Solution**: Adjust threshold: `detect_overlaps(image_path, threshold=0.98)`
-- **Solution**: Manually review flagged regions in visual report
+**A run stops at a score below the threshold**
+- That is the iteration cap. `--iterations 2` is the maximum; the last image is kept and reported
+  with its real score
 
-**Problem**: Generated image quality is low
-- **Solution**: AI generation produces high-quality images by default
-- **Solution**: Increase iterations for better results: `--iterations 2`
+**`"score": null` and `"reviewed": false` in the log**
+- The review call failed or answered in an unusable shape. The image is fine and was kept; only its
+  quality was never measured. Check `"review_error"`, look at the image yourself, and re-run
 
-**Problem**: Colorblind simulation shows poor contrast
-- **Solution**: Switch to Okabe-Ito palette explicitly in code
-- **Solution**: Add redundant encoding (shapes, patterns, line styles)
-- **Solution**: Increase color saturation and lightness differences
+### Setup
 
-**Problem**: High-severity overlaps detected
-- **Solution**: Review overlap_report.json for exact positions
-- **Solution**: Increase spacing in those specific regions
-- **Solution**: Re-run with adjusted parameters and verify again
+**`Error: OPENROUTER_API_KEY not found`**
+- `export OPENROUTER_API_KEY='sk-or-v1-...'`, or add it to a `.env` file, or pass `--api-key`
 
-**Problem**: Visual report generation fails
-- **Solution**: Check Pillow and matplotlib installations
-- **Solution**: Ensure image file is readable: `Image.open(path).verify()`
-- **Solution**: Check sufficient disk space for report generation
+**`Error: requests library not found`**
+- `uv pip install requests`
 
-### Accessibility Problems
-
-**Problem**: Colors indistinguishable in grayscale
-- **Solution**: Run accessibility checker: `verify_accessibility(image_path)`
-- **Solution**: Add patterns, shapes, or line styles for redundancy
-- **Solution**: Increase contrast between adjacent elements
-
-**Problem**: Text too small when printed
-- **Solution**: Run resolution validator: `validate_resolution(image_path)`
-- **Solution**: Design at final size, use minimum 7-8 pt fonts
-- **Solution**: Check physical dimensions in resolution report
-
-**Problem**: Accessibility checks consistently fail
-- **Solution**: Review accessibility_report.json for specific failures
-- **Solution**: Increase color contrast by at least 20%
-- **Solution**: Test with actual grayscale conversion before finalizing
+**Any API error** — run with `-v` to see the request, the model slug, and the full error body
 
 ## Resources and References
 
@@ -517,15 +285,12 @@ python scripts/generate_schematic.py "diagram" -o out.png -v
 
 Load these files for comprehensive information on specific topics:
 
-- **`references/diagram_types.md`** - Catalog of scientific diagram types with examples
-- **`references/best_practices.md`** - Publication standards and accessibility guidelines
+- **`references/iterative_refinement.md`** - The generate-review-refine loop, the Python API, every
+  command-line option, prompt engineering guidance, and four worked examples
+- **`references/best_practices.md`** - Publication standards and accessibility guidelines to draw
+  on when writing prompts and when judging the result
 
 ### External Resources
-
-**Python Libraries**
-- Schemdraw Documentation: https://schemdraw.readthedocs.io/
-- NetworkX Documentation: https://networkx.org/documentation/
-- Matplotlib Documentation: https://matplotlib.org/
 
 **Publication Standards**
 - Nature Figure Guidelines: https://www.nature.com/nature/for-authors/final-submission
@@ -546,48 +311,36 @@ This skill works synergistically with:
 
 Before submitting diagrams, verify:
 
-### Visual Quality
-- [ ] High-quality image format (PNG from AI generation)
-- [ ] No overlapping elements (AI handles automatically)
-- [ ] Adequate spacing between all components (AI optimizes)
-- [ ] Clean, professional alignment
-- [ ] All arrows connect properly to intended targets
+### Read the review log (this is the only automated check there is)
+- [ ] `<name>_review_log.json` exists and `"reviewed"` is `true` on the final iteration
+- [ ] `"final_score"` is a real number, not `null`, and meets the threshold for your document type
+- [ ] Read the `"critique"` — the reviewer's remaining issues are listed even on a passing score
+- [ ] If more than one version was generated, compare `_v1` and `_v2` and keep the better one
 
-### Accessibility
-- [ ] Colorblind-safe palette (Okabe-Ito) used
-- [ ] Works in grayscale (tested with accessibility checker)
-- [ ] Sufficient contrast between elements (verified)
-- [ ] Redundant encoding where appropriate (shapes + colors)
-- [ ] Colorblind simulation passes all checks
+### Look at the image yourself
+- [ ] Every label is spelled correctly — image models misspell text, and no automated check here
+      catches it
+- [ ] No overlapping or clipped text
+- [ ] All arrows connect the elements they are meant to connect
+- [ ] The science is right: correct components, correct direction, nothing invented
+- [ ] Units and counts match what you asked for
 
-### Typography and Readability
-- [ ] Text minimum 7-8 pt at final size
-- [ ] All elements labeled clearly and completely
-- [ ] Consistent font family and sizing
-- [ ] No text overlaps or cutoffs
-- [ ] Units included where applicable
+### Accessibility (by eye, or in an external checker)
+- [ ] Colorblind-safe palette, and the encoding is not colour alone
+- [ ] Still readable converted to grayscale
+- [ ] Adequate contrast between adjacent elements
 
-### Publication Standards
-- [ ] Consistent styling with other figures in manuscript
-- [ ] Comprehensive caption written with all abbreviations defined
-- [ ] Referenced appropriately in manuscript text
-- [ ] Meets journal-specific dimension requirements
-- [ ] Exported in required format for journal (PDF/EPS/TIFF)
+### Publication fit
+- [ ] Consistent styling with the other figures in the manuscript
+- [ ] Legible at the column width it will actually be printed at
+- [ ] Converted to the journal's required format if PNG is not accepted
+- [ ] Caption written, with every abbreviation defined
+- [ ] Referenced in the manuscript text
 
-### Quality Verification (Required)
-- [ ] Ran `run_quality_checks()` and achieved PASS status
-- [ ] Reviewed overlap detection report (zero high-severity overlaps)
-- [ ] Passed accessibility verification (grayscale and colorblind)
-- [ ] Resolution validated at target DPI (300+ for print)
-- [ ] Visual quality report generated and reviewed
-- [ ] All quality reports saved with figure files
-
-### Documentation and Version Control
-- [ ] Source files (.tex, .py) saved for future revision
-- [ ] Quality reports archived in `quality_reports/` directory
-- [ ] Configuration parameters documented (colors, spacing, sizes)
-- [ ] Git commit includes source, output, and quality reports
-- [ ] README or comments explain how to regenerate figure
+### Version control
+- [ ] The prompt is recorded (it is stored verbatim in the review log)
+- [ ] Review log committed alongside the image, so the score is auditable
+- [ ] The command that regenerates the figure is written down
 
 ### Final Integration Check
 - [ ] Figure displays correctly in compiled manuscript
@@ -615,5 +368,3 @@ python scripts/generate_schematic.py "your diagram description" -o output.png
 ---
 
 Use this skill to create clear, accessible, publication-quality diagrams that effectively communicate complex scientific concepts. The AI-powered workflow with iterative refinement ensures diagrams meet professional standards.
-
-

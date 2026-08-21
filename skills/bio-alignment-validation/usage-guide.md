@@ -1,16 +1,3 @@
-<!--
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
--->
-
 # Alignment Validation - Usage Guide
 
 ## Overview
@@ -84,34 +71,8 @@ Tell your AI agent what you want to do:
 
 ## Key Metrics and Thresholds
 
-### Mapping Rate
-Percentage of reads successfully aligned to the reference.
-
-| Status | WGS | Exome | RNA-seq |
-|--------|-----|-------|---------|
-| Good | > 95% | > 95% | > 80% |
-| Warning | 90-95% | 90-95% | 70-80% |
-| Fail | < 90% | < 90% | < 70% |
-
-### Proper Pairing
-Percentage of paired reads aligned with correct orientation and insert size.
-
-| Status | Threshold |
-|--------|-----------|
-| Good | > 90% |
-| Warning | 80-90% |
-| Fail | < 80% |
-
-### Insert Size
-Fragment size distribution should match library preparation protocol.
-
-| Library Type | Expected Size |
-|--------------|---------------|
-| Standard WGS | 300-500 bp |
-| PCR-free WGS | 350-550 bp |
-| RNA-seq | 150-300 bp |
-| ChIP-seq | 150-300 bp |
-| ATAC-seq | Multimodal (nucleosome pattern) |
+### Mapping Rate, Proper Pairing, Insert Size
+Thresholds and expected ranges are assay-specific. See the bam-statistics skill's per-assay QC table for mapping rate, proper-pair rate, duplicate rate, mean MAPQ, and Mt fraction across WGS, WES, panels, RNA-seq, scRNA, ATAC, ChIP, long-read, and aDNA.
 
 ### Strand Balance
 Forward/reverse strand ratio should be approximately 0.5 (balanced).
@@ -305,6 +266,3 @@ class AlignmentValidator:
 - Consider experiment type when interpreting thresholds (RNA-seq vs WGS differ)
 - Use Picard metrics for publication-quality QC reports
 - Automate validation in pipelines with pass/fail thresholds
-
-
-<!-- AUTHOR_SIGNATURE: 9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE -->

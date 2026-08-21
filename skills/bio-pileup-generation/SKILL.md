@@ -1,30 +1,31 @@
-<!--
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
--->
-
 ---
 name: bio-pileup-generation
 description: Generate pileup data for variant calling using samtools mpileup and pysam. Use when preparing data for variant calling, analyzing per-position read data, or calculating allele frequencies.
 tool_type: cli
 primary_tool: samtools
-measurable_outcome: Execute skill workflow successfully with valid output within 15 minutes.
-allowed-tools:
-  - read_file
-  - run_shell_command
 ---
+
+## Version Compatibility
+
+Reference examples tested with: bcftools 1.19+, pysam 0.22+, samtools 1.19+
+
+Before using code patterns, verify installed versions match. If versions differ:
+- Python: `pip show <package>` then `help(module.function)` to check signatures
+- CLI: `<tool> --version` then `<tool> --help` to confirm flags
+
+If code throws ImportError, AttributeError, or TypeError, introspect the installed
+package and adapt the example to match the actual API rather than retrying.
 
 # Pileup Generation
 
 Generate pileup data for variant calling and position-level analysis.
+
+**"Generate pileup from BAM"** -> Produce per-position read summaries showing depth, bases, and qualities.
+- CLI: `samtools mpileup -f ref.fa input.bam`
+- Python: `bam.pileup(chrom, start, end)` (pysam)
+
+**"Count alleles at a position"** -> Extract per-base read support at a specific genomic coordinate.
+- Python: iterate `pileup_column.pileups` and count bases (pysam)
 
 ## What is Pileup?
 
@@ -34,16 +35,26 @@ Pileup shows all reads covering each position in the reference, used for:
 - Allele frequency calculation
 - SNP/indel detection
 
-## samtools mpileup
+## samtools mpileup vs bcftools mpileup (Deprecation)
+
+`samtools mpileup -g/-u` (BCF output for variant calling) was **deprecated in samtools 1.9 and removed in 1.15** (the option no longer exists; the usage/manpage directs users to `bcftools mpileup`) -- the genotype-likelihood code now lives in `bcftools mpileup`, which keeps mpileup logic versioned alongside `bcftools call` and avoids version-skew bugs.
+
+| Use case | Recommended tool |
+|----------|------------------|
+| Quick allele counts at known sites | `samtools mpileup` or pysam pileup |
+| Germline variant calling (small genomes, simple cohorts) | `bcftools mpileup` -> `bcftools call` |
+| Germline WGS / WES production | DeepVariant or HaplotypeCaller (not mpileup) |
+| Somatic SNV/indel | Mutect2 / VarDict / VarScan2 (direct from BAM) |
+| Long-read small variants | clair3 / DeepVariant ONT (direct from BAM) |
+| Long-read SV | Sniffles / cuteSV (direct from BAM) |
+| Ultra-low-frequency (ctDNA / MRD) | fgbio consensus -> `bcftools call` or hot-spot Mutect2 |
+| Per-position allele counts (custom) | pysam pileup |
+
+`samtools mpileup` (without `-g`) is still the standard tool for human-readable per-position read summaries.
 
 ### Basic Pileup
 ```bash
 samtools mpileup -f reference.fa input.bam > pileup.txt
-```
-
-### Pileup for Variant Calling (Output BCF)
-```bash
-samtools mpileup -f reference.fa -g input.bam -o output.bcf
 ```
 
 ### Pileup Specific Region
@@ -110,31 +121,78 @@ samtools mpileup -f reference.fa -Q 20 input.bam
 samtools mpileup -f reference.fa -q 20 -Q 20 input.bam
 ```
 
-### Maximum Depth
+### Maximum Depth (Critical Trap)
 ```bash
-# Prevent memory issues with high coverage
-samtools mpileup -f reference.fa -d 1000 input.bam
+# samtools mpileup default -d 8000 silently truncates targeted / mt-DNA / amplicon / UMI-deduped data
+# bcftools mpileup default -d 250 is far lower; both must be set explicitly when piping
+samtools mpileup -f reference.fa -d 0 input.bam        # no cap
+samtools mpileup -f reference.fa -d 1000000 input.bam  # explicit high cap
+
+# WRONG -- samtools 8000 cap, then bcftools 250 cap re-applied
+samtools mpileup -f ref.fa in.bam | bcftools call -mv
+
+# RIGHT -- single tool, explicit -d
+bcftools mpileup -d 1000000 -f ref.fa in.bam | bcftools call -mv
 ```
 
-## Variant Calling Pipeline
+## BAQ: Base Alignment Quality (Critical Default)
 
-### mpileup to bcftools call
+When `-f ref.fa` is passed, BAQ is enabled by default. BAQ Phred-scales the probability that a base is misaligned (HMM realignment over a small window) and reduces base quality near indels. Tradeoffs: ~30% slower; suppresses FP SNVs near indels; hurts indel detection sensitivity.
+
+| Flag | Behavior |
+|------|----------|
+| (default with `-f`) | BAQ on (computed from CIGAR if MD missing) |
+| `-B` / `--no-BAQ` | Disable BAQ -- raw qualities |
+| `-E` / `--redo-BAQ` | Force recompute (after BQSR; if MD stale) |
+
+**BAQ ON for:** short-read germline SNV (BWA, Bowtie2, HISAT2), short-read somatic SNV.
+
+**BAQ OFF (`-B`) for:** long-read variant calling (ONT, PacBio HiFi), SV calling, RNA-seq near splice junctions, viral / amplicon, ultra-deep ctDNA from consensus reads (consensus quality already inflated), aDNA (qualities pre-rescaled by mapDamage).
+
+`-A` (count anomalous read pairs / orphans) is required for amplicon -- amplicon reads are by design not properly paired.
+
+`-aa` (output all positions, including zero-coverage) is required for ARTIC SARS-CoV-2 consensus generation.
+
+### Library-Typed Flags Cheat Sheet
+
+| Library | Flags |
+|---------|-------|
+| Short-read germline WGS (BWA) | `-q 20 -Q 20 -d 0` (BAQ on default) |
+| Short-read tumor WGS | `-q 1 -Q 13 -d 0 -B` (low MAPQ kept; BAQ off) |
+| Amplicon viral (ARTIC) | `-aa -A -d 600000 -B -Q 20` |
+| Capture / exome | `-q 20 -Q 20 -d 250` |
+| Long-read ONT R10.4+ | `-q 30 -Q 0 -B -d 0`; for `bcftools mpileup` add `--max-BQ 30` (its `ont` preset value) |
+| PacBio HiFi | `-q 20 -Q 0 -B -d 0` |
+| RNA-seq variants | `-q 20 -Q 20 -B -d 0` |
+| Forensic / aDNA | `-q 0 -Q 0 -A -d 0 -B` |
+
+## Variant Calling Pipeline (Modern: bcftools mpileup)
+
+**Goal:** Call variants from alignment data using the pileup-based approach.
+
+**Approach:** Use `bcftools mpileup` (not `samtools mpileup -g`) so genotype-likelihood code is co-versioned with `bcftools call`. Apply quality and depth caps explicitly; annotate FORMAT fields needed for downstream filtering.
+
+### Modern Germline Calling
 ```bash
-samtools mpileup -f reference.fa input.bam | bcftools call -mv -o variants.vcf
+bcftools mpileup -f reference.fa -d 1000000 -q 20 -Q 20 \
+    --annotate FORMAT/AD,FORMAT/DP,FORMAT/SP,INFO/AD \
+    input.bam | \
+  bcftools call -mv -Oz -o variants.vcf.gz
+bcftools index -t variants.vcf.gz
 ```
 
-### Direct BCF Output
+### Multi-Sample Joint Calling
 ```bash
-samtools mpileup -f reference.fa -g -o output.bcf input.bam
-bcftools call -mv output.bcf -o variants.vcf
+bcftools mpileup -f reference.fa --threads 4 -d 250 -q 20 -Q 20 \
+    -a FORMAT/AD,FORMAT/DP s1.bam s2.bam s3.bam | \
+  bcftools call -mv --threads 4 -Oz -o joint.vcf.gz
 ```
 
-### Full Pipeline
-```bash
-samtools mpileup -f reference.fa -q 20 -Q 20 input.bam | \
-    bcftools call -mv -Oz -o variants.vcf.gz
-bcftools index variants.vcf.gz
-```
+For somatic / low-VAF, prefer Mutect2 / Strelka2 / DeepVariant -- materially better than mpileup-based callers.
+
+### Overlap Detection Defaults
+
+When fragment length < 2 * read_length, R1 and R2 overlap. Both `samtools mpileup` and `bcftools mpileup` enable overlap detection by default (per samtools-mpileup(1)) and count overlapping bases once; pass `-x` to disable (long form is `--disable-overlap-removal` in samtools since 1.16, but `--ignore-overlaps` in bcftools). Disabling overlap correction can inflate somatic VAFs at sites covered by overlapping pairs (especially in cfDNA / FFPE).
 
 ## pysam Python Alternative
 
@@ -274,16 +332,20 @@ pileup_text('input.bam', 'reference.fa', 'chr1', 1000000, 1000100)
 
 ## Pileup Options Summary
 
-| Option | Description |
-|--------|-------------|
-| `-f FILE` | Reference FASTA (required) |
-| `-r REGION` | Restrict to region |
-| `-l FILE` | BED file of regions |
-| `-q INT` | Min mapping quality |
-| `-Q INT` | Min base quality |
-| `-d INT` | Max depth (default 8000) |
-| `-g` | Output BCF format |
-| `-u` | Uncompressed BCF output |
+| Option | Description | Common pitfall |
+|--------|-------------|----------------|
+| `-f FILE` | Reference FASTA | Triggers BAQ ON by default |
+| `-r REGION` | Restrict to region | |
+| `-l FILE` | BED file of regions | |
+| `-q INT` | Min mapping quality | Aligner-dependent semantics |
+| `-Q INT` | Min base quality | `-Q 0` with default overlap detection has subtle behavior |
+| `-d INT` | Max depth | **Default 8000 silently truncates**; bcftools mpileup default is 250 |
+| `-B` | Disable BAQ | Often correct for long reads, SV, viral, consensus |
+| `-A` | Count anomalous pairs | Required for amplicon |
+| `-aa` | Output all positions | Required for consensus generation |
+| `-x` (`--disable-overlap-removal`; bcftools: `--ignore-overlaps`) | Disable mate-overlap correction | Rarely correct |
+| `--max-BQ INT` (`bcftools mpileup` only) | Cap baseQ/BAQ (default 60) | Not a `samtools mpileup` option; useful for ONT/HiFi (Q values inflated) |
+| `-g` (REMOVED in 1.15) | Old BCF output | Use `bcftools mpileup` instead |
 
 ## Quick Reference
 
@@ -292,8 +354,7 @@ pileup_text('input.bam', 'reference.fa', 'chr1', 1000000, 1000100)
 | Basic pileup | `samtools mpileup -f ref.fa in.bam` |
 | Quality filter | `samtools mpileup -f ref.fa -q 20 -Q 20 in.bam` |
 | Region | `samtools mpileup -f ref.fa -r chr1:1-1000 in.bam` |
-| BCF output | `samtools mpileup -f ref.fa -g in.bam -o out.bcf` |
-| To bcftools | `samtools mpileup -f ref.fa in.bam \| bcftools call -mv` |
+| To bcftools | `bcftools mpileup -f ref.fa -d 1000000 in.bam \| bcftools call -mv` |
 
 ## Common Errors
 
@@ -306,9 +367,8 @@ pileup_text('input.bam', 'reference.fa', 'chr1', 1000000, 1000100)
 ## Related Skills
 
 - alignment-filtering - Filter BAM before pileup
-- reference-operations - Index reference for pileup
-- bam-statistics - depth command for coverage
-- variant-calling - bcftools call from pileup
-
-
-<!-- AUTHOR_SIGNATURE: 9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE -->
+- reference-operations - Index reference for pileup; M5 cross-check
+- bam-statistics - mosdepth, depth tool selection
+- variant-calling/variant-calling - Full variant calling workflows
+- variant-calling/vcf-basics - VCF/BCF I/O
+- variant-calling/joint-calling - Multi-sample joint calling

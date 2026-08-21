@@ -1,6 +1,6 @@
 # Clinical Data Guide for IDC
 
-**Tested with:** idc-index 0.11.7 (IDC data version v23)
+**Tested with:** idc-index 0.12.5 (IDC data version v24)
 
 Clinical data (demographics, diagnoses, therapies, lab tests, staging) accompanies many IDC imaging collections. This guide covers how to discover, access, and integrate clinical data with imaging data using `idc-index`.
 
@@ -16,9 +16,8 @@ For basic clinical data access, see the "Clinical Data Access" section in the ma
 
 ## Prerequisites
 
-```bash
-pip install --upgrade idc-index
-```
+Needs `idc-index` installed — run `python scripts/check_version.py`, which reports the installed
+version and prints the install command for the interpreter you are running.
 
 No BigQuery credentials required - clinical data is packaged with `idc-index`.
 
@@ -162,6 +161,11 @@ merged = pd.merge(
 
 ```python
 # SQL join approach
+# Clinical tables loaded via get_clinical_table() are not automatically
+# registered in DuckDB. Register the DataFrame manually before joining.
+nlst_canc_df = client.get_clinical_table("nlst_canc")
+client._duckdb_conn.register("nlst_canc", nlst_canc_df)
+
 query = """
 SELECT
   index.PatientID,

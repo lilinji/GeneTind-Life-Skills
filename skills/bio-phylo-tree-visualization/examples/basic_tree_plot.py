@@ -1,28 +1,24 @@
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
+'''Draw a phylogram and export to a vector PDF in a temp dir (no CWD strays)'''
+# Reference: biopython 1.83+, matplotlib 3.8+ | Verify API if version differs
 
-'''Draw a basic phylogenetic tree and save to file'''
-
-from Bio import Phylo
+import os
+import tempfile
 from io import StringIO
+from Bio import Phylo
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 tree_string = '((Human:0.1,Chimp:0.2):0.3,(Mouse:0.4,Rat:0.5):0.6);'
 tree = Phylo.read(StringIO(tree_string), 'newick')
-tree.ladderize()
+tree.ladderize()                                  # legibility only; ordering carries NO phylogenetic meaning
 
 fig, ax = plt.subplots(figsize=(10, 6))
 Phylo.draw(tree, axes=ax, do_show=False)
-ax.set_title('Example Phylogenetic Tree')
-plt.savefig('basic_tree.png', dpi=300, bbox_inches='tight')
-plt.close()
-print('Saved to basic_tree.png')
+ax.set_title('Example phylogram (branch length = subs/site)')
 
-__AUTHOR_SIGNATURE__ = "9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE"
+out_dir = tempfile.mkdtemp(prefix='tree_viz_')
+out_path = os.path.join(out_dir, 'basic_tree.pdf')   # vector keeps text/lines sharp at print size
+fig.savefig(out_path, bbox_inches='tight')
+plt.close(fig)
+print('Saved to', out_path)

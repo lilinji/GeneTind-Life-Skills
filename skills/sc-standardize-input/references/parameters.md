@@ -1,0 +1,14 @@
+<!-- AUTO-GENERATED from skill.yaml — do not edit by hand. -->
+<!-- Regenerate: python scripts/generate_parameters_md.py <skill_dir> -->
+
+
+# Parameters
+
+## Allowed extra CLI flags
+
+- `--r-enhanced`
+- `--species`
+
+## Per-method parameter hints
+
+_No method-specific tuning hints._

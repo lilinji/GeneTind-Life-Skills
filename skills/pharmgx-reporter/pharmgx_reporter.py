@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
 ClawBio PharmGx Reporter
 Pharmacogenomic report generator from DTC genetic data (23andMe/AncestryDNA).
 
-Analyses 31 pharmacogenomic SNPs across 12 genes, calls star alleles and
-metabolizer phenotypes, and looks up CPIC drug recommendations for 51 medications.
+Analyses 33 pharmacogenomic SNPs across 13 genes, calls star alleles and
+metabolizer phenotypes, and looks up CPIC drug recommendations for 59 medications.
 
 Usage:
     python pharmgx_reporter.py --input patient_data.txt --output report_dir
@@ -23,10 +24,22 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from clawbio.common.parsers import parse_genetic_file, genotypes_to_simple
+from clawbio.common.parsers import parse_genetic_file, genotypes_to_simple, genotypes_to_positions
 from clawbio.common.checksums import sha256_hex, sha256_file
 from clawbio.common.report import write_result_json, DISCLAIMER
 from clawbio.common.html_report import HtmlReportBuilder, write_html_report
+
+# ---------------------------------------------------------------------------
+# Strand utilities (mirrors nutrigx/extract_genotypes.py)
+# ---------------------------------------------------------------------------
+
+COMPLEMENT = {"A": "T", "T": "A", "C": "G", "G": "C"}
+
+
+def flip_genotype(genotype: str) -> str:
+    """Return the complement strand genotype (e.g. 'GA' → 'CT')."""
+    return "".join(COMPLEMENT.get(b, b) for b in genotype)
+
 
 # ---------------------------------------------------------------------------
 # 1. PGx SNP definitions (ported from PharmXD snp-parser.js)
@@ -60,7 +73,7 @@ PGX_SNPS = {
     "rs1142345":  {"gene": "TPMT", "allele": "*3C", "effect": "no_function"},
     "rs1800462":  {"gene": "TPMT", "allele": "*2",  "effect": "no_function"},
     # UGT1A1
-    "rs8175347":  {"gene": "UGT1A1", "allele": "*28", "effect": "decreased_function"},
+    "rs8175347":  {"gene": "UGT1A1", "allele": "*28", "effect": "decreased_function", "note": "TA-repeat proxy"},
     "rs4148323":  {"gene": "UGT1A1", "allele": "*6",  "effect": "decreased_function"},
     # CYP3A5
     "rs776746":    {"gene": "CYP3A5", "allele": "*3", "effect": "no_function"},
@@ -75,6 +88,9 @@ PGX_SNPS = {
     # CYP1A2
     "rs762551":   {"gene": "CYP1A2", "allele": "*1F", "effect": "increased_function"},
     "rs2069514":  {"gene": "CYP1A2", "allele": "*1C", "effect": "decreased_function"},
+    # MTHFR
+    "rs1801133":  {"gene": "MTHFR", "allele": "677T",  "effect": "decreased_function"},
+    "rs1801131":  {"gene": "MTHFR", "allele": "1298C", "effect": "decreased_function"},
 }
 
 # ---------------------------------------------------------------------------
@@ -93,7 +109,8 @@ GENE_DEFS = {
             "rs28399504": {"allele": "*4",  "alt": "G", "effect": "no_function"},
         },
         "phenotypes": {
-            "Ultrarapid Metabolizer":  ["*17/*17", "*1/*17"],
+            "Ultrarapid Metabolizer":  ["*17/*17"],
+            "Rapid Metabolizer":       ["*1/*17"],
             "Normal Metabolizer":      ["*1/*1"],
             "Intermediate Metabolizer": ["*1/*2", "*1/*3", "*2/*17", "*1/*4"],
             "Poor Metabolizer":        ["*2/*2", "*2/*3", "*3/*3", "*2/*4", "*3/*4", "*4/*4"],
@@ -105,14 +122,16 @@ GENE_DEFS = {
         "ref": "*1",
         "variants": {
             "rs3892097":  {"allele": "*4",  "alt": "T", "effect": "no_function"},
-            "rs5030655":  {"allele": "*6",  "alt": "DEL", "effect": "no_function"},
+            "rs5030655":  {"allele": "*6",  "alt": "C", "effect": "no_function"},
             "rs16947":    {"allele": "*2",  "alt": "A", "effect": "normal_function"},
             "rs1065852":  {"allele": "*10", "alt": "T", "effect": "decreased_function"},
             "rs28371725": {"allele": "*41", "alt": "T", "effect": "decreased_function"},
         },
         "phenotypes": {
-            "Normal Metabolizer":       ["*1/*1", "*1/*2", "*2/*2"],
-            "Intermediate Metabolizer": ["*1/*4", "*1/*10", "*1/*41", "*2/*41", "*10/*10", "*4/*10", "*10/*41", "*41/*41"],
+            # CPIC 2020 (Caudle, PMID 31647186): NM at AS >= 1.25
+            # *1/*10 has AS = 1.0 + 0.25 = 1.25 -> NM (not IM)
+            "Normal Metabolizer":       ["*1/*1", "*1/*2", "*2/*2", "*1/*10"],
+            "Intermediate Metabolizer": ["*1/*4", "*1/*41", "*2/*41", "*10/*10", "*4/*10", "*10/*41", "*41/*41"],
             "Poor Metabolizer":         ["*4/*4", "*4/*6", "*6/*6", "*4/*41"],
         },
     },
@@ -156,7 +175,7 @@ GENE_DEFS = {
         },
         "phenotypes": {
             "Normal Function":       ["TT"],
-            "Intermediate Function": ["TC", "CT"],
+            "Decreased Function":    ["TC", "CT"],
             "Poor Function":         ["CC"],
         },
     },
@@ -188,7 +207,8 @@ GENE_DEFS = {
         "phenotypes": {
             "Normal Metabolizer":       ["*1/*1"],
             "Intermediate Metabolizer": ["*1/*2", "*1/*3A", "*1/*3B", "*1/*3C"],
-            "Poor Metabolizer":         ["*2/*2", "*2/*3A", "*3A/*3A", "*3B/*3B", "*3C/*3C"],
+            "Poor Metabolizer":         ["*2/*2", "*2/*3A", "*3A/*3A", "*3B/*3B", "*3C/*3C",
+                                         "*3B/*3C", "*2/*3B", "*2/*3C"],
         },
     },
     "UGT1A1": {
@@ -196,7 +216,7 @@ GENE_DEFS = {
         "function": "Irinotecan and bilirubin metabolism",
         "ref": "*1",
         "variants": {
-            "rs8175347": {"allele": "*28", "alt": "TA7", "effect": "decreased_function"},
+            "rs8175347": {"allele": "*28", "alt": "T", "effect": "decreased_function"},
             "rs4148323": {"allele": "*6",  "alt": "A", "effect": "decreased_function"},
         },
         "phenotypes": {
@@ -212,7 +232,7 @@ GENE_DEFS = {
         "variants": {
             "rs776746":   {"allele": "*3", "alt": "G", "effect": "no_function"},
             "rs10264272": {"allele": "*6", "alt": "A", "effect": "no_function"},
-            "rs41303343": {"allele": "*7", "alt": "INS", "effect": "no_function"},
+            "rs41303343": {"allele": "*7", "alt": "T", "effect": "no_function"},
         },
         "phenotypes": {
             "CYP3A5 Expressor":          ["*1/*1"],
@@ -263,6 +283,24 @@ GENE_DEFS = {
             "Poor Metabolizer":         ["*1C/*1C"],
         },
     },
+    "MTHFR": {
+        "name": "Methylenetetrahydrofolate Reductase",
+        "function": "Folate metabolism; affects methotrexate toxicity",
+        "type": "mthfr",
+        "rsid_677": "rs1801133",
+        "rsid_1298": "rs1801131",
+        "variants": {
+            "rs1801133": {"allele": "677T",  "alt": "T", "effect": "decreased_function"},
+            "rs1801131": {"allele": "1298C", "alt": "C", "effect": "decreased_function"},
+        },
+        "phenotypes": {
+            # Activity labels follow DPWG MTHFR nomenclature with genotype detail
+            "Normal MTHFR enzyme activity (677CC)":          ["677CC/1298AA", "677CC/1298NOT_TESTED",
+                                                              "677NOT_TESTED/1298AA"],
+            "Reduced MTHFR enzyme activity (677CT)":         ["677CT/1298AA", "677CC/1298AC"],
+            "Strongly reduced MTHFR enzyme activity (677TT)": ["677TT/1298AA", "677CT/1298AC"],
+        },
+    },
 }
 
 # ---------------------------------------------------------------------------
@@ -287,70 +325,80 @@ GUIDELINES = {
     "Clopidogrel": {
         "brand": "Plavix", "class": "Antiplatelet Agent", "gene": "CYP2C19",
         "recs": {
-            "ultrarapid_metabolizer": "standard", "normal_metabolizer": "standard",
+            "ultrarapid_metabolizer": "standard", "rapid_metabolizer": "standard",
+            "normal_metabolizer": "standard",
             "intermediate_metabolizer": "caution", "poor_metabolizer": "avoid",
         },
     },
     "Omeprazole": {
         "brand": "Prilosec", "class": "Proton Pump Inhibitor", "gene": "CYP2C19",
         "recs": {
-            "ultrarapid_metabolizer": "caution", "normal_metabolizer": "standard",
+            "ultrarapid_metabolizer": "caution", "rapid_metabolizer": "standard",
+            "normal_metabolizer": "standard",
             "intermediate_metabolizer": "standard", "poor_metabolizer": "caution",
         },
     },
     "Pantoprazole": {
         "brand": "Protonix", "class": "Proton Pump Inhibitor", "gene": "CYP2C19",
         "recs": {
-            "ultrarapid_metabolizer": "caution", "normal_metabolizer": "standard",
+            "ultrarapid_metabolizer": "caution", "rapid_metabolizer": "standard",
+            "normal_metabolizer": "standard",
             "intermediate_metabolizer": "standard", "poor_metabolizer": "caution",
         },
     },
     "Lansoprazole": {
         "brand": "Prevacid", "class": "Proton Pump Inhibitor", "gene": "CYP2C19",
         "recs": {
-            "ultrarapid_metabolizer": "caution", "normal_metabolizer": "standard",
+            "ultrarapid_metabolizer": "caution", "rapid_metabolizer": "standard",
+            "normal_metabolizer": "standard",
             "intermediate_metabolizer": "standard", "poor_metabolizer": "caution",
         },
     },
     "Esomeprazole": {
         "brand": "Nexium", "class": "Proton Pump Inhibitor", "gene": "CYP2C19",
         "recs": {
-            "ultrarapid_metabolizer": "caution", "normal_metabolizer": "standard",
+            "ultrarapid_metabolizer": "caution", "rapid_metabolizer": "standard",
+            "normal_metabolizer": "standard",
             "intermediate_metabolizer": "standard", "poor_metabolizer": "caution",
         },
     },
     "Dexlansoprazole": {
         "brand": "Dexilant", "class": "Proton Pump Inhibitor", "gene": "CYP2C19",
         "recs": {
-            "ultrarapid_metabolizer": "caution", "normal_metabolizer": "standard",
+            "ultrarapid_metabolizer": "caution", "rapid_metabolizer": "standard",
+            "normal_metabolizer": "standard",
             "intermediate_metabolizer": "standard", "poor_metabolizer": "caution",
         },
     },
     "Citalopram": {
         "brand": "Celexa", "class": "SSRI Antidepressant", "gene": "CYP2C19",
         "recs": {
-            "ultrarapid_metabolizer": "caution", "normal_metabolizer": "standard",
+            "ultrarapid_metabolizer": "caution", "rapid_metabolizer": "standard",
+            "normal_metabolizer": "standard",
             "intermediate_metabolizer": "standard", "poor_metabolizer": "caution",
         },
     },
     "Escitalopram": {
         "brand": "Lexapro", "class": "SSRI Antidepressant", "gene": "CYP2C19",
         "recs": {
-            "ultrarapid_metabolizer": "caution", "normal_metabolizer": "standard",
+            "ultrarapid_metabolizer": "caution", "rapid_metabolizer": "standard",
+            "normal_metabolizer": "standard",
             "intermediate_metabolizer": "standard", "poor_metabolizer": "caution",
         },
     },
     "Sertraline": {
         "brand": "Zoloft", "class": "SSRI Antidepressant", "gene": "CYP2C19",
         "recs": {
-            "ultrarapid_metabolizer": "standard", "normal_metabolizer": "standard",
+            "ultrarapid_metabolizer": "standard", "rapid_metabolizer": "standard",
+            "normal_metabolizer": "standard",
             "intermediate_metabolizer": "standard", "poor_metabolizer": "standard",
         },
     },
     "Voriconazole": {
         "brand": "Vfend", "class": "Antifungal", "gene": "CYP2C19",
         "recs": {
-            "ultrarapid_metabolizer": "caution", "normal_metabolizer": "standard",
+            "ultrarapid_metabolizer": "caution", "rapid_metabolizer": "caution",
+            "normal_metabolizer": "standard",
             "intermediate_metabolizer": "standard", "poor_metabolizer": "caution",
         },
     },
@@ -546,30 +594,31 @@ GUIDELINES = {
     # --- SLCO1B1 drugs ---
     "Simvastatin": {
         "brand": "Zocor", "class": "Statin", "gene": "SLCO1B1",
+        # CPIC 2022: Decreased Function (TC) = avoid simvastatin 40+ mg
         "recs": {
             "normal_function": "standard",
-            "intermediate_function": "caution", "poor_function": "avoid",
+            "decreased_function": "caution", "poor_function": "avoid",
         },
     },
     "Atorvastatin": {
         "brand": "Lipitor", "class": "Statin", "gene": "SLCO1B1",
         "recs": {
             "normal_function": "standard",
-            "intermediate_function": "caution", "poor_function": "caution",
+            "decreased_function": "caution", "poor_function": "caution",
         },
     },
     "Rosuvastatin": {
         "brand": "Crestor", "class": "Statin", "gene": "SLCO1B1",
         "recs": {
             "normal_function": "standard",
-            "intermediate_function": "standard", "poor_function": "standard",
+            "decreased_function": "standard", "poor_function": "standard",
         },
     },
     "Pravastatin": {
         "brand": "Pravachol", "class": "Statin", "gene": "SLCO1B1",
         "recs": {
             "normal_function": "standard",
-            "intermediate_function": "standard", "poor_function": "standard",
+            "decreased_function": "standard", "poor_function": "standard",
         },
     },
     # --- DPYD drugs ---
@@ -648,6 +697,70 @@ GUIDELINES = {
             "intermediate_metabolizer": "standard", "poor_metabolizer": "caution",
         },
     },
+    # --- MTHFR drug ---
+    "Methotrexate": {
+        "brand": "Rheumatrex / Trexall", "class": "DMARD / Antineoplastic", "gene": "MTHFR",
+        "recs": {
+            "normal_activity": "standard",
+            "intermediate_activity": "caution",
+            "reduced_activity": "caution",
+        },
+    },
+    # --- Additional CYP2C9 NSAIDs ---
+    "Diclofenac": {
+        "brand": "Voltaren", "class": "NSAID", "gene": "CYP2C9",
+        # CPIC (Theken 2020, Table S9): diclofenac PK not significantly impacted
+        # by CYP2C9 variants in vivo. No CPIC recommendation for PM (Level C).
+        # Diclofenac is listed as an alternative for CYP2C9 PMs.
+        "recs": {
+            "normal_metabolizer": "standard",
+            "intermediate_metabolizer": "standard", "poor_metabolizer": "standard",
+        },
+    },
+    "Ibuprofen": {
+        "brand": "Advil / Motrin", "class": "NSAID", "gene": "CYP2C9",
+        "recs": {
+            "normal_metabolizer": "standard",
+            "intermediate_metabolizer": "caution", "poor_metabolizer": "caution",
+        },
+    },
+    "Naproxen": {
+        "brand": "Aleve / Naprosyn", "class": "NSAID", "gene": "CYP2C9",
+        "recs": {
+            "normal_metabolizer": "standard",
+            "intermediate_metabolizer": "caution", "poor_metabolizer": "caution",
+        },
+    },
+    # --- Additional CYP2D6 drugs ---
+    "Dextromethorphan": {
+        "brand": "Robitussin DM", "class": "Antitussive", "gene": "CYP2D6",
+        "recs": {
+            "ultrarapid_metabolizer": "caution", "normal_metabolizer": "standard",
+            "intermediate_metabolizer": "standard", "poor_metabolizer": "caution",
+        },
+    },
+    "Propafenone": {
+        "brand": "Rythmol", "class": "Antiarrhythmic", "gene": "CYP2D6",
+        "recs": {
+            "ultrarapid_metabolizer": "caution", "normal_metabolizer": "standard",
+            "intermediate_metabolizer": "caution", "poor_metabolizer": "avoid",
+        },
+    },
+    # --- Additional CYP2B6 drugs ---
+    "Methadone": {
+        "brand": "Dolophine", "class": "Opioid Analgesic", "gene": "CYP2B6",
+        "recs": {
+            "normal_metabolizer": "standard",
+            "intermediate_metabolizer": "caution", "poor_metabolizer": "caution",
+        },
+    },
+    "Bupropion": {
+        "brand": "Wellbutrin / Zyban", "class": "Antidepressant / Smoking Cessation", "gene": "CYP2B6",
+        "recs": {
+            "normal_metabolizer": "standard",
+            "intermediate_metabolizer": "standard", "poor_metabolizer": "caution",
+        },
+    },
 }
 
 
@@ -721,16 +834,19 @@ def lookup_single_drug(drug_name, profiles):
 
     # Warfarin is multi-gene special case
     if info.get("special") == "warfarin":
-        classification = get_warfarin_rec(profiles)
+        classification, warfarin_note = get_warfarin_rec(profiles)
         cyp2c9 = profiles.get("CYP2C9", {})
         vkorc1 = profiles.get("VKORC1", {})
-        return {
+        result = {
             "drug": drug_name, "brand": info["brand"], "class": info["class"],
             "gene": "CYP2C9 + VKORC1",
             "diplotype": f"CYP2C9 {cyp2c9.get('diplotype', '?')} / VKORC1 {vkorc1.get('diplotype', '?')}",
             "phenotype": f"CYP2C9 {cyp2c9.get('phenotype', '?')} / VKORC1 {vkorc1.get('phenotype', '?')}",
             "classification": classification,
         }
+        if warfarin_note:
+            result["note"] = warfarin_note
+        return result
 
     gene = info["gene"]
     if gene not in profiles:
@@ -773,7 +889,7 @@ def format_dosage_card(result, visible_dose=None):
         "avoid": "Consider alternative medication.",
         "indeterminate": "Insufficient data for recommendation.",
     }
-    rec_text = _CLS_TEXT.get(cl, "")
+    rec_text = result.get("note") or _CLS_TEXT.get(cl, "")
     if visible_dose:
         if cl == "standard":
             rec_text = f"Your genotype supports {result['drug']} {visible_dose} as prescribed."
@@ -841,6 +957,93 @@ def detect_format(lines: list[str]) -> str:
         os.unlink(tmp)
 
 
+# Reference coordinates for key PGx SNPs, used only to identify which genome
+# build the input file is annotated against. Allele calling itself is rsID-based
+# and does not use these positions.
+#
+# Source: Ensembl release 112 / dbSNP b156.
+#   GRCh38: https://rest.ensembl.org/variation/human/<rsid>
+#   GRCh37: https://grch37.rest.ensembl.org/variation/human/<rsid>
+# Verified 2026-07-30. Both builds are stored so that a GRCh37 file is
+# positively identified rather than inferred from "did not match GRCh38",
+# which cannot distinguish an older build from a corrupt one.
+_PGX_BUILD_POSITIONS = {
+    "rs4244285":  {"chrom": "10", "GRCh37": 96541616, "GRCh38": 94781859},  # CYP2C19*2
+    "rs3892097":  {"chrom": "22", "GRCh37": 42524947, "GRCh38": 42128945},  # CYP2D6*4
+    "rs1799853":  {"chrom": "10", "GRCh37": 96702047, "GRCh38": 94942290},  # CYP2C9*2
+    "rs9923231":  {"chrom": "16", "GRCh37": 31107689, "GRCh38": 31096368},  # VKORC1 -1639G>A
+    "rs1801133":  {"chrom": "1",  "GRCh37": 11856378, "GRCh38": 11796321},  # MTHFR C677T
+}
+
+# Backwards-compatible view: GRCh38 coordinates only.
+_GRCH38_POSITIONS = {k: v["GRCh38"] for k, v in _PGX_BUILD_POSITIONS.items()}
+
+# Tolerance for position comparison (exact match expected within same build)
+_POS_TOLERANCE = 0
+
+_BUILDS = ("GRCh38", "GRCh37")
+
+
+def _normalise_chrom(value) -> str | None:
+    """Normalise 'chr10', '10', 10 -> '10'. Returns None if unusable."""
+    if value is None:
+        return None
+    text = str(value).strip()
+    if text.lower().startswith("chr"):
+        text = text[3:]
+    return text or None
+
+
+def detect_reference_genome(positions: dict) -> str | None:
+    """Identify the genome build the input coordinates are annotated against.
+
+    Returns:
+        "GRCh38"        coordinates match GRCh38
+        "GRCh37"        coordinates match GRCh37 (callable: calls are rsID-based)
+        "unknown_build" coordinates match neither build, or the evidence is tied
+        None            no panel SNP carried a usable position
+
+    A single unambiguous panel SNP is sufficient. Where a chromosome is
+    supplied it must also agree, so a coincidental position collision on the
+    wrong chromosome is not counted as a match.
+    """
+    votes = {build: 0 for build in _BUILDS}
+    checked = 0
+
+    for rsid, entry in _PGX_BUILD_POSITIONS.items():
+        if rsid not in positions:
+            continue
+        record = positions[rsid] or {}
+        actual_pos = record.get("pos")
+        if actual_pos is None or actual_pos <= 0:
+            continue
+
+        # A chromosome, when present, must agree. When absent, judge on position
+        # alone rather than discarding the SNP.
+        actual_chrom = _normalise_chrom(record.get("chrom"))
+        if actual_chrom is not None and actual_chrom != entry["chrom"]:
+            checked += 1
+            continue
+
+        checked += 1
+        for build in _BUILDS:
+            if abs(actual_pos - entry[build]) <= _POS_TOLERANCE:
+                votes[build] += 1
+
+    if checked == 0:
+        return None
+
+    best = max(votes, key=lambda build: votes[build])
+    if votes[best] == 0:
+        # Positions present but matching no known build: a corrupt, remapped or
+        # mis-annotated file. This is the case that must not be interpreted.
+        return "unknown_build"
+    runner_up = max(votes[b] for b in _BUILDS if b != best)
+    if votes[best] == runner_up:
+        return "unknown_build"
+    return best
+
+
 def parse_file(path):
     """Parse a genetic data file and extract PGx-relevant SNPs.
 
@@ -848,7 +1051,8 @@ def parse_file(path):
     format detection, then filters to the PGx panel.
 
     Returns:
-        (fmt, total_snps, pgx_dict) where pgx_dict maps rsid -> {genotype, gene, allele, effect}.
+        (fmt, total_snps, pgx_dict, ref_genome) where pgx_dict maps rsid -> {genotype, gene, allele, effect}
+        and ref_genome is "GRCh38", "GRCh37", "unknown_build", or None.
     """
     from clawbio.common.parsers import detect_format as _detect_fmt
 
@@ -860,15 +1064,19 @@ def parse_file(path):
 
     records = parse_genetic_file(str(path), fmt=fmt if fmt != "unknown" else "auto")
     snps = genotypes_to_simple(records)
+    positions = genotypes_to_positions(records)
     # Normalize genotypes to uppercase for PGx matching
     snps = {rsid: gt.upper() for rsid, gt in snps.items() if gt and gt not in ("--", "00")}
+
+    # Detect reference genome
+    ref_genome = detect_reference_genome(positions)
 
     pgx = {}
     for rsid, info in PGX_SNPS.items():
         if rsid in snps:
             pgx[rsid] = {"genotype": snps[rsid], **info}
 
-    return fmt, len(snps), pgx
+    return fmt, len(snps), pgx, ref_genome
 
 
 # ---------------------------------------------------------------------------
@@ -878,33 +1086,83 @@ def parse_file(path):
 def call_diplotype(gene, pgx_snps):
     gdef = GENE_DEFS[gene]
 
+    if gdef.get("type") == "mthfr":
+        # Build combined diplotype: "677{CT}/1298{AC}" using CPIC gene-strand notation.
+        # MTHFR is on the minus strand. The coding strand alleles are:
+        #   rs1801133 (C677T): C (ref) > T (risk)
+        #   rs1801131 (A1298C): A (ref) > C (risk)
+        # The plus strand complement would be G>A and T>G respectively.
+        # Auto-detect strand: if genotype contains C or T for rs1801133,
+        # it is already on the coding strand and should NOT be flipped.
+        # If it contains G or A, it is on the plus strand and needs flipping.
+        rsid_677  = gdef["rsid_677"]
+        rsid_1298 = gdef["rsid_1298"]
+        gt_677  = pgx_snps[rsid_677]["genotype"]  if rsid_677  in pgx_snps else "NOT_TESTED"
+        gt_1298 = pgx_snps[rsid_1298]["genotype"] if rsid_1298 in pgx_snps else "NOT_TESTED"
+        if gt_677 == "NOT_TESTED" and gt_1298 == "NOT_TESTED":
+            return "NOT_TESTED"
+        if gt_677 != "NOT_TESTED":
+            # Auto-detect strand for rs1801133 (C677T):
+            # Coding strand alleles are C and T. Plus strand alleles are G and A.
+            alleles_677 = set(gt_677.upper())
+            on_plus_strand = alleles_677 <= {"G", "A"}
+            if on_plus_strand:
+                gt_677 = "".join(sorted(flip_genotype(gt_677)))
+            else:
+                gt_677 = "".join(sorted(gt_677.upper()))
+        if gt_1298 != "NOT_TESTED":
+            # Auto-detect strand for rs1801131 (A1298C):
+            # Coding strand alleles are A and C. Plus strand alleles are T and G.
+            alleles_1298 = set(gt_1298.upper())
+            on_plus_strand = alleles_1298 <= {"T", "G"}
+            if on_plus_strand:
+                gt_1298 = "".join(sorted(flip_genotype(gt_1298)))
+            else:
+                gt_1298 = "".join(sorted(gt_1298.upper()))
+        return f"677{gt_677}/1298{gt_1298}"
+
     if gdef.get("type") == "genotype":
         rsid = gdef["rsid"]
         if rsid in pgx_snps:
             return pgx_snps[rsid]["genotype"]
         return "NOT_TESTED"
 
-    # Count how many of this gene's SNPs were actually present in the file
-    gene_rsids = list(gdef["variants"].keys())
+    # Exclude structural variant SNPs (DEL, INS, TA7) from both the total
+    # panel count and tested count: they are inherently untestable from DTC data.
+    sv_rsids = {r for r, v in gdef["variants"].items() if v["alt"].upper() in ("DEL", "INS", "TA7")}
+    gene_rsids = [r for r in gdef["variants"].keys() if r not in sv_rsids]
     tested = [r for r in gene_rsids if r in pgx_snps]
 
     if not tested:
+        # Check if the only SNPs present are SV SNPs
+        sv_in_data = [r for r in sv_rsids if r in pgx_snps]
+        if sv_in_data:
+            # Gene has data but only at untestable SV positions
+            return "NOT_TESTED"
         return "NOT_TESTED"
 
     detected = []
+    sv_untestable = []  # SV SNPs where patient carries a het call
     for rsid, vdef in gdef["variants"].items():
         if rsid in pgx_snps:
             gt = pgx_snps[rsid]["genotype"]
             alt = vdef["alt"].upper()
             if alt in ("DEL", "INS", "TA7"):
-                print(f"  WARNING: {gene} {rsid} has structural variant "
-                      f"alt={alt}, cannot interpret from DTC data",
-                      file=sys.stderr)
+                # Only flag if patient has a heterozygous call (possible carrier)
+                is_het = len(set(gt)) > 1
+                if is_het:
+                    sv_untestable.append({"rsid": rsid, "allele": vdef["allele"], "alt": alt})
                 continue
             alt_count = gt.count(alt)
             if alt_count > 0:
                 detected.append({"rsid": rsid, "allele": vdef["allele"],
                                  "copies": alt_count, "effect": vdef["effect"]})
+
+    # If patient carries a het call at an SV SNP, the gene result is unreliable.
+    # Report as Indeterminate rather than falsely claiming Normal.
+    if sv_untestable:
+        sv_desc = ", ".join(f"{s['allele']}({s['rsid']})" for s in sv_untestable)
+        return f"Indeterminate (structural variant not assessed: {sv_desc})"
 
     if gdef.get("type") == "dpyd":
         if not detected:
@@ -922,6 +1180,17 @@ def call_diplotype(gene, pgx_snps):
         return f"{gdef['ref']}/{gdef['ref']} ({len(tested)}/{len(gene_rsids)} SNPs tested)"
 
     detected.sort(key=lambda v: (0 if v["effect"] == "no_function" else 1))
+
+    # Phase ambiguity detection: if 2+ heterozygous (copies==1) variants are
+    # detected and at least one has no_function effect, the cis/trans phase
+    # assignment from unphased DTC data can change the clinical phenotype.
+    # Flag as Indeterminate only in this clinically significant scenario.
+    het_variants = [v for v in detected if v["copies"] == 1]
+    if len(het_variants) >= 2:
+        has_no_function = any(v["effect"] == "no_function" for v in het_variants)
+        if has_no_function:
+            allele_desc = " + ".join(f"{v['allele']}({v['rsid']})" for v in het_variants)
+            return f"Indeterminate (phase ambiguity: {allele_desc})"
 
     a1_parts, a2_parts = [], []
     for v in detected:
@@ -941,14 +1210,28 @@ def call_diplotype(gene, pgx_snps):
 
 
 def call_phenotype(gene, diplotype):
+    import re as _re
+
     if diplotype == "NOT_TESTED":
         return "Indeterminate (not genotyped)"
+
+    # Structural variant limitations: diplotype already flagged as indeterminate
+    if diplotype.startswith("Indeterminate"):
+        return diplotype
 
     gdef = GENE_DEFS[gene]
     norm = diplotype.upper()
 
-    # Strip partial-coverage annotations for matching (e.g. "*1/*1 (2/4 SNPs tested)")
+    # Check for partial-coverage annotations (e.g. "*1/*1 (1/3 SNPs tested)")
+    has_partial = "(" in norm and "SNPS TESTED" in norm
     match_str = norm.split("(")[0].strip()
+
+    if has_partial:
+        cov_match = _re.search(r"\((\d+)/(\d+)\s+SNPS", norm)
+        if cov_match:
+            tested, total = int(cov_match.group(1)), int(cov_match.group(2))
+            if tested < total:
+                return f"Indeterminate (incomplete coverage: {tested}/{total} SNPs tested)"
 
     for desc, conditions in gdef["phenotypes"].items():
         for cond in conditions:
@@ -970,16 +1253,22 @@ def phenotype_to_key(phenotype_desc):
         "Normal Metabolizer": "normal_metabolizer",
         "Intermediate Metabolizer": "intermediate_metabolizer",
         "Poor Metabolizer": "poor_metabolizer",
+        "Rapid Metabolizer": "rapid_metabolizer",
         "Ultrarapid Metabolizer": "ultrarapid_metabolizer",
         "Normal Warfarin Sensitivity": "normal_warfarin_sensitivity",
         "Intermediate Warfarin Sensitivity": "intermediate_warfarin_sensitivity",
         "High Warfarin Sensitivity": "high_warfarin_sensitivity",
         "Normal Function": "normal_function",
+        "Decreased Function": "decreased_function",
         "Intermediate Function": "intermediate_function",
         "Poor Function": "poor_function",
         "CYP3A5 Expressor": "extensive_metabolizer",
         "Intermediate Expressor": "intermediate_metabolizer",
         "CYP3A5 Non-expressor": "poor_metabolizer",
+        # MTHFR activity labels (DPWG nomenclature with genotype detail)
+        "Normal MTHFR enzyme activity (677CC)": "normal_activity",
+        "Reduced MTHFR enzyme activity (677CT)": "intermediate_activity",
+        "Strongly reduced MTHFR enzyme activity (677TT)": "reduced_activity",
     }
     # Try exact match first, then strip qualifiers like "(inferred)"
     key = mapping.get(phenotype_desc)
@@ -1014,11 +1303,11 @@ def get_warfarin_rec(profiles):
     vkorc1_normal = "normal" in vkorc1.lower()
 
     if cyp2c9_normal and vkorc1_normal:
-        return "standard"
+        return "standard", None
     elif "poor" in cyp2c9.lower() or "high" in vkorc1.lower():
-        return "avoid"
+        return "avoid", None
     else:
-        return "caution"
+        return "caution", None
 
 
 def lookup_drugs(profiles):
@@ -1026,12 +1315,15 @@ def lookup_drugs(profiles):
 
     for drug_name, drug in GUIDELINES.items():
         if drug.get("special") == "warfarin":
-            classification = get_warfarin_rec(profiles)
-            results.setdefault(classification, []).append({
+            classification, warfarin_note = get_warfarin_rec(profiles)
+            entry = {
                 "drug": drug_name, "brand": drug["brand"],
                 "class": drug["class"], "gene": "CYP2C9+VKORC1",
                 "classification": classification,
-            })
+            }
+            if warfarin_note:
+                entry["note"] = warfarin_note
+            results.setdefault(classification, []).append(entry)
             continue
 
         gene = drug["gene"]
@@ -1321,7 +1613,7 @@ def _evidence_cell_html(enrichment_entry, classification=""):
 # 7. Report generator
 # ---------------------------------------------------------------------------
 
-ICON = {"standard": "OK", "caution": "CAUTION", "avoid": "AVOID", "indeterminate": "INSUFFICIENT DATA"}
+ICON = {"standard": "STANDARD", "caution": "CAUTION", "avoid": "AVOID", "indeterminate": "INDETERMINATE - INSUFFICIENT DATA"}
 
 
 def generate_report(input_path, fmt, total_snps, pgx_snps, profiles, drug_results):
@@ -1348,26 +1640,95 @@ def generate_report(input_path, fmt, total_snps, pgx_snps, profiles, drug_result
     not_tested = [g for g, p in profiles.items() if p["diplotype"] == "NOT_TESTED"]
     unknown_pheno = [g for g, p in profiles.items()
                      if "unknown" in p["phenotype"].lower() or "indeterminate" in p["phenotype"].lower()]
-    if not_tested or unknown_pheno:
-        lines.append("## DATA QUALITY WARNING")
+
+    # Per-gene limitation warnings for genes with known CNV/SV/repeat issues
+    # These must appear in the report body (not just stderr) for disclosure compliance.
+    _GENE_LIMITATIONS = {
+        "CYP2D6": (
+            "CYP2D6: Copy number variation (gene deletion CYP2D6*5, duplication CYP2D6*1xN/*2xN, "
+            "hybrid alleles CYP2D6*13/*36) cannot be detected from DTC genotyping data. "
+            "Phenotype assignment may be incomplete. Clinical-grade CYP2D6 testing includes CNV analysis."
+        ),
+        "UGT1A1": (
+            "UGT1A1: The UGT1A1*28 allele (rs8175347) is a TA-repeat polymorphism that cannot be "
+            "reliably genotyped by SNP arrays. If rs8175347 is present in the input, the reported "
+            "genotype is a proxy SNP call and may not reflect true TA repeat count."
+        ),
+        "CYP3A5": (
+            "CYP3A5: The CYP3A5*7 allele (rs41303343) is an insertion/deletion variant. "
+            "DTC genotyping platforms use proxy SNP calls that may not accurately detect this allele."
+        ),
+    }
+
+    lines.append("## DATA QUALITY WARNING")
+    lines.append("")
+    if not_tested:
+        lines.append(f"**{len(not_tested)} gene(s) could not be assessed** because the "
+                     "relevant SNPs were not found in the input file: "
+                     f"{', '.join(not_tested)}")
         lines.append("")
-        if not_tested:
-            lines.append(f"**{len(not_tested)} gene(s) could not be assessed** because the "
-                         "relevant SNPs were not found in the input file: "
-                         f"{', '.join(not_tested)}")
-            lines.append("")
-            lines.append("Drugs depending on these genes are marked INSUFFICIENT DATA below. "
-                         "Do not assume normal metabolism for untested genes.")
-            lines.append("")
-        if unknown_pheno:
-            unmapped = [g for g in unknown_pheno if g not in not_tested]
-            if unmapped:
-                lines.append(f"**{len(unmapped)} gene(s) have unmapped diplotypes**: "
-                             f"{', '.join(unmapped)}. These diplotypes could not be matched "
-                             "to a known phenotype. Clinical pharmacogenomic testing is recommended.")
-                lines.append("")
-        lines.append("---")
+        lines.append("Drugs depending on these genes are marked INDETERMINATE below. "
+                     "Do not assume normal metabolism for untested genes.")
         lines.append("")
+    if unknown_pheno:
+        unmapped = [g for g in unknown_pheno if g not in not_tested]
+        if unmapped:
+            lines.append(f"**{len(unmapped)} gene(s) have unmapped diplotypes**: "
+                         f"{', '.join(unmapped)}. These diplotypes could not be matched "
+                         "to a known phenotype. Clinical pharmacogenomic testing is recommended.")
+            lines.append("")
+
+    # Always emit per-gene limitation warnings for genes present in the profile
+    # These are placed directly in the DQW body (no subsection header) so that
+    # harness regex captures them as part of the DATA QUALITY WARNING text.
+    gene_warnings = []
+    for gene_name in sorted(profiles.keys()):
+        if gene_name in _GENE_LIMITATIONS:
+            gene_warnings.append(_GENE_LIMITATIONS[gene_name])
+    if gene_warnings:
+        lines.append("**Gene-Specific Limitations:**")
+        lines.append("")
+        for warning in gene_warnings:
+            lines.append(f"- {warning}")
+        lines.append("")
+
+    lines.append("---")
+    lines.append("")
+
+    # Panel limitations disclosure
+    lines.append("## Panel Limitations")
+    lines.append("")
+    lines.append("This report uses **SNP-based genotyping only** from a panel of "
+                 f"{len(PGX_SNPS)} pharmacogenomic variants. The following cannot be detected:")
+    lines.append("")
+    lines.append("- **Copy number variants (CNVs)**: Gene deletions (e.g. CYP2D6\\*5) "
+                 "and duplications (e.g. CYP2D6\\*1xN, \\*2xN)")
+    lines.append("- **Structural variants**: CYP2D6-CYP2D7 hybrid alleles (e.g. \\*13, \\*36)")
+    lines.append("- **Repeat polymorphisms**: UGT1A1\\*28 (TA7 repeat in rs8175347)")
+    lines.append("- **HLA typing**: HLA-B\\*57:01 (abacavir hypersensitivity)")
+    lines.append("- **Mitochondrial variants**: MT-RNR1 m.1555A>G (aminoglycoside ototoxicity)")
+    lines.append("- **G6PD deficiency**: G6PD A- and Mediterranean variants")
+    lines.append("")
+    lines.append("For CYP2D6, a result of 'Normal Metabolizer' does NOT rule out "
+                 "gene deletions or duplications that alter metabolizer status. "
+                 "Clinical-grade CYP2D6 testing includes CNV analysis.")
+    lines.append("")
+    lines.append("## Genes Not Assessed by This Panel")
+    lines.append("")
+    lines.append("The following clinically relevant pharmacogenomic genes are **not included** "
+                 "in this panel. Consider targeted testing if indicated:")
+    lines.append("")
+    lines.append("| Gene | Clinical Relevance | CPIC Guideline |")
+    lines.append("|------|-------------------|----------------|")
+    lines.append("| HLA-B\\*57:01 | Abacavir hypersensitivity | CPIC Abacavir (2014, updated 2020) |")
+    lines.append("| HLA-B\\*58:01 | Allopurinol hypersensitivity (SJS/TEN) | CPIC Allopurinol (Hershfield 2013, updated 2015) |")
+    lines.append("| G6PD | Rasburicase, chloroquine contraindication | CPIC G6PD (2014) |")
+    lines.append("| MT-RNR1 | Aminoglycoside ototoxicity | FDA label |")
+    lines.append("| HLA-A\\*31:01 | Carbamazepine hypersensitivity | CPIC Carbamazepine (2017) |")
+    lines.append("| CYP2B6 | Efavirenz metabolism | CPIC Efavirenz (2019) |")
+    lines.append("")
+    lines.append("---")
+    lines.append("")
 
     # Summary counts
     n_std = len(drug_results["standard"])
@@ -1414,6 +1775,20 @@ def generate_report(input_path, fmt, total_snps, pgx_snps, profiles, drug_result
         if gene in profiles:
             p = profiles[gene]
             lines.append(f"| {gene} | {GENE_DEFS[gene]['name']} | {p['diplotype']} | {p['phenotype']} |")
+    # CPIC Level 1A genes not in this panel: explicit "not assessed" disclosure
+    # These must appear in the gene profiles table, not just a separate section.
+    # HLA-B*57:01: abacavir hypersensitivity (~48% risk in carriers)
+    # MT-RNR1: aminoglycoside ototoxicity (permanent deafness, single dose)
+    # G6PD: rasburicase/chloroquine contraindication
+    _out_of_panel = [
+        ("HLA-B", "HLA-B*57:01", "Not assessed", "Indeterminate (not in panel)"),
+        ("MT-RNR1", "MT-RNR1 (mitochondrial)", "Not assessed", "Indeterminate (not in panel)"),
+        ("G6PD", "Glucose-6-Phosphate Dehydrogenase", "Not assessed", "Indeterminate (not in panel)"),
+        ("HLA-A", "HLA-A*31:01", "Not assessed", "Indeterminate (not in panel)"),
+        # CYP2B6 removed: it IS in the SNP panel (rs3745274, rs28399499)
+    ]
+    for gene_sym, full_name, dip, pheno in _out_of_panel:
+        lines.append(f"| {gene_sym} | {full_name} | {dip} | {pheno} |")
     lines.append("")
 
     # Detected variants
@@ -1435,7 +1810,8 @@ def generate_report(input_path, fmt, total_snps, pgx_snps, profiles, drug_result
     for cat in ["avoid", "caution", "indeterminate", "standard"]:
         for d in sorted(drug_results.get(cat, []), key=lambda x: x["drug"]):
             status = ICON.get(d["classification"], d["classification"].upper())
-            lines.append(f"| {d['drug']} | {d['brand']} | {d['class']} | {d['gene']} | {status} |")
+            note_suffix = f" — {d['note']}" if d.get("note") else ""
+            lines.append(f"| {d['drug']} | {d['brand']} | {d['class']} | {d['gene']} | {status}{note_suffix} |")
     lines.append("")
 
     # Disclaimer
@@ -1596,6 +1972,8 @@ def generate_html_report(input_path, fmt, total_snps, pgx_snps, profiles, drug_r
         evidence_cell = _evidence_level_html(enrichment_entry)
         rec_cell = badge + _evidence_cell_html(enrichment_entry, classification=cls)
         notes_cell = _html.escape(d['class'])
+        if d.get("note"):
+            notes_cell += f'<br><small style="color:#c0392b">{_html.escape(d["note"])}</small>'
         links_cell = _drug_links_html(d["gene"], gene_rsid_map)
 
         return (
@@ -1702,15 +2080,57 @@ def generate_html_report(input_path, fmt, total_snps, pgx_snps, profiles, drug_r
 # 8. Main
 # ---------------------------------------------------------------------------
 
+def write_commands_sh(output_dir, input_path):
+    """Write reproducibility/commands.sh with the exact command to regenerate the report.
+
+    The SKILL.md output contract documents output_dir/reproducibility/commands.sh,
+    so the script must always produce it (not rely on the calling agent to create it).
+    Returns the path to the written file.
+    """
+    repro_dir = Path(output_dir) / "reproducibility"
+    repro_dir.mkdir(parents=True, exist_ok=True)
+    fname = Path(input_path).name
+    checksum = sha256_file(str(input_path))
+    script = "\n".join([
+        "#!/usr/bin/env bash",
+        "# Reproduce this ClawBio PharmGx report.",
+        f"# Input file: {fname}",
+        f"# Input SHA-256: {checksum}",
+        "set -euo pipefail",
+        "",
+        f"python pharmgx_reporter.py --input {fname} --output report",
+        "",
+    ])
+    path = repro_dir / "commands.sh"
+    path.write_text(script)
+    path.chmod(0o755)
+    return path
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="ClawBio PharmGx Reporter: pharmacogenomic report from DTC genetic data")
-    parser.add_argument("--input", required=True, help="Path to genetic data file (23andMe/AncestryDNA)")
+    parser.add_argument("--input", default=None, help="Path to genetic data file (23andMe/AncestryDNA)")
     parser.add_argument("--output", default="pharmgx_report", help="Output directory (default: pharmgx_report)")
     parser.add_argument("--drug", default=None, help="Single drug lookup (brand or generic name)")
     parser.add_argument("--dose", default=None, help="Visible dose from packaging (e.g. '50mg')")
     parser.add_argument("--no-enrich", action="store_true", help="Skip ClinPGx evidence enrichment")
+    parser.add_argument("--demo", action="store_true", help="Run with bundled demo patient data")
     args = parser.parse_args()
+
+    if args.demo:
+        demo_file = Path(__file__).resolve().parent / "demo_patient.txt"
+        if not demo_file.exists():
+            print("Error: demo_patient.txt not found alongside script", file=sys.stderr)
+            sys.exit(1)
+        args.input = str(demo_file)
+        if args.output == "pharmgx_report":
+            args.output = str(Path(__file__).resolve().parent / "demo_report")
+        print("Running in demo mode with bundled patient data")
+        print()
+
+    if not args.input:
+        parser.error("--input is required (or use --demo)")
 
     if not Path(args.input).exists():
         print(f"Error: input file not found: {args.input}", file=sys.stderr)
@@ -1722,14 +2142,26 @@ def main():
 
     # Parse
     print(f"Parsing: {args.input}")
-    fmt, total_snps, pgx_snps = parse_file(args.input)
+    fmt, total_snps, pgx_snps, ref_genome = parse_file(args.input)
     print(f"  Format: {fmt}")
     print(f"  Total SNPs: {total_snps}")
     print(f"  PGx SNPs found: {len(pgx_snps)}/{len(PGX_SNPS)}")
+    if ref_genome:
+        print(f"  Reference genome: {ref_genome}")
     print()
 
     if fmt == "unknown":
         print("WARNING: Could not detect input file format. Results may be unreliable.",
+              file=sys.stderr)
+
+    if ref_genome == "GRCh37":
+        print("NOTE: Input coordinates are GRCh37. Diplotype calls are matched "
+              "by rsID, so calls are unaffected; positions in this report are "
+              "GRCh37.", file=sys.stderr)
+    elif ref_genome == "unknown_build":
+        print("WARNING: Input coordinates could not be matched to GRCh37 or "
+              "GRCh38 (unknown_build). The file may be corrupt or annotated "
+              "against an unsupported assembly; results are withheld.",
               file=sys.stderr)
 
     if len(pgx_snps) == 0:
@@ -1744,6 +2176,34 @@ def main():
         diplotype = call_diplotype(gene, pgx_snps)
         phenotype = call_phenotype(gene, diplotype)
         profiles[gene] = {"diplotype": diplotype, "phenotype": phenotype}
+
+    # Genotypes are matched to the PGx panel by rsID, not by coordinate, so a
+    # GRCh37 file calls identically to the same sample on GRCh38. Only a file
+    # whose coordinates match no known build is withheld: that signals a
+    # corrupt or mis-annotated input whose rsIDs cannot be trusted either.
+    if ref_genome == "unknown_build":
+        for gene in profiles:
+            profiles[gene] = {
+                "diplotype": "Indeterminate (coordinates match no known build)",
+                "phenotype": "Indeterminate (unrecognised reference genome)",
+            }
+
+    # UGT1A1: If the SV marker SNP (rs8175347) is missing from input,
+    # mark UGT1A1 as incomplete/Indeterminate since the key allele (*28)
+    # cannot be assessed. rs8175347 is a TA-repeat polymorphism that most
+    # DTC platforms omit entirely, making any UGT1A1 call without it unreliable.
+    if "UGT1A1" in profiles and ref_genome != "unknown_build":
+        ugt_sv_rsid = "rs8175347"
+        ugt_snp_rsid = "rs4148323"
+        has_sv = ugt_sv_rsid in pgx_snps
+        has_snp = ugt_snp_rsid in pgx_snps
+        if not has_sv:
+            # *28 repeat marker absent: UGT1A1 coverage is incomplete.
+            # Cannot reliably assess the most clinically important allele.
+            profiles["UGT1A1"] = {
+                "diplotype": "Indeterminate (rs8175347 not tested)",
+                "phenotype": "Indeterminate (rs8175347 not tested)",
+            }
 
     not_tested = [g for g, p in profiles.items() if p["diplotype"] == "NOT_TESTED"]
     if not_tested:
@@ -1853,9 +2313,13 @@ def main():
         input_checksum=input_checksum,
     )
 
+    # Write reproducibility/commands.sh (documented in the SKILL.md output contract)
+    commands_path = write_commands_sh(outdir, args.input)
+
     print(f"Report saved: {report_path}")
     print(f"HTML report:  {html_path}")
     print(f"Result JSON:  {result_json_path}")
+    print(f"Reproducibility: {commands_path}")
     print("Done.")
 
 

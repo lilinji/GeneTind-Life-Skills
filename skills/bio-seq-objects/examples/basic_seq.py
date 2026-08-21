@@ -1,15 +1,6 @@
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
-'''Basic examples of creating and using Seq objects'''
-from Bio.Seq import Seq, MutableSeq
+'''Basic examples of creating and using Seq objects, plus post-1.78 traps'''
+# Reference: biopython 1.83+ | Verify API if version differs
+from Bio.Seq import Seq, MutableSeq, UndefinedSequenceError
 from Bio.SeqRecord import SeqRecord
 
 # Create Seq from string
@@ -45,4 +36,23 @@ print(f'ID: {record.id}')
 print(f'Description: {record.description}')
 print(f'Sequence: {record.seq}')
 
-__AUTHOR_SIGNATURE__ = "9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE"
+# Trap: Seq is immutable since 1.78 (use MutableSeq to edit in place)
+print('\n=== Immutability Trap ===')
+try:
+    dna[0] = 'C'
+except TypeError as err:
+    print(f'Seq edit blocked: {err}')
+
+# Trap: Seq is bytes-backed since 1.79, NOT a str subclass
+print('\n=== isinstance Trap ===')
+print(f'isinstance(dna, str): {isinstance(dna, str)}')
+print(f'isinstance(dna, (Seq, MutableSeq)): {isinstance(dna, (Seq, MutableSeq))}')
+
+# Trap: undefined sequence has a length but no readable content (lazy parsers)
+print('\n=== Undefined Sequence Trap ===')
+undef = Seq(None, length=20)
+print(f'Length known: {len(undef)}')
+try:
+    str(undef)
+except UndefinedSequenceError as err:
+    print(f'Content read blocked: {err}')

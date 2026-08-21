@@ -1,14 +1,5 @@
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
 '''Horizontal gene transfer detection'''
+# Reference: biopython 1.83+, iq-tree 2.2+, numpy 1.26+, pandas 2.2+ | Verify API if version differs
 
 import numpy as np
 import pandas as pd
@@ -256,5 +247,3 @@ if __name__ == '__main__':
     print('2. gc_anomalies, gc_stats = identify_gc_anomalies(cds_seqs)')
     print('3. codon_anomalies, _ = identify_codon_anomalies(cds_seqs)')
     print('4. islands = identify_genomic_islands(gene_annotations)')
-
-__AUTHOR_SIGNATURE__ = "9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE"

@@ -1,3 +1,4 @@
+# Reference: ComplexHeatmap 2.18+, circlize 0.4.16+, RColorBrewer 1.1+ | Verify API if version differs
 library(ComplexHeatmap)
 library(circlize)
 library(RColorBrewer)

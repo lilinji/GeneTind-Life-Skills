@@ -1,14 +1,5 @@
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
 '''Finding open reading frames in all six frames'''
+# Reference: biopython 1.83+ | Verify API if version differs
 from Bio.Seq import Seq
 
 def six_frame_translation(seq):
@@ -26,7 +17,8 @@ def find_orfs(seq, min_protein_length=10):
     orfs = []
     for strand, s in [('+', seq), ('-', seq.reverse_complement())]:
         for frame in range(3):
-            trans = str(s[frame:].translate())
+            end = frame + 3 * ((len(s) - frame) // 3)
+            trans = str(s[frame:end].translate())
             aa_start = 0
             while True:
                 start = trans.find('M', aa_start)
@@ -54,5 +46,3 @@ print('\n=== ORFs (min 3 aa) ===')
 orfs = find_orfs(seq, min_protein_length=3)
 for orf in orfs:
     print(f"{orf['strand']} frame {orf['frame']} [{orf['nt_start']}:{orf['nt_end']}]: {orf['protein']}")
-
-__AUTHOR_SIGNATURE__ = "9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE"

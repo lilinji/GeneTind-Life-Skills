@@ -1,16 +1,3 @@
-<!--
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
--->
-
 # Duplicate Handling - Usage Guide
 
 ## Overview
@@ -123,7 +110,9 @@ samtools markdup -f stats.txt input.bam marked.bam
 
 ### Optical Duplicates (Patterned Flowcells)
 ```bash
+samtools markdup -d 100 input.bam marked.bam   # HiSeq (unpatterned)
 samtools markdup -d 2500 input.bam marked.bam  # NovaSeq, NextSeq
+# HiSeq: -d 100; NovaSeq/NextSeq patterned: -d 2500. See SKILL.md for full optical-distance matrix.
 ```
 
 ### Check Duplicate Rate
@@ -190,13 +179,7 @@ def remove_duplicates(input_bam, output_bam):
 
 ## Expected Duplicate Rates
 
-| Library Type | Typical Rate | Concerning |
-|--------------|--------------|------------|
-| WGS | 5-15% | >25% |
-| Exome | 10-20% | >40% |
-| ChIP-seq | 10-30% | >50% |
-| ATAC-seq | 20-40% | >60% |
-| Targeted panels | 30-60% | >80% |
+See SKILL.md "When to Mark Duplicates" decision table for assay-specific expected duplicate rates.
 
 High duplicate rates suggest:
 - Low library complexity
@@ -239,6 +222,3 @@ samtools markdup -@ 8 input.bam marked.bam
 - Use -d 2500 for patterned flowcells (NovaSeq, NextSeq)
 - Keep the marked BAM even if duplicate rate seems high - filtering can be done later
 - Use samblaster for inline marking during alignment
-
-
-<!-- AUTHOR_SIGNATURE: 9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE -->

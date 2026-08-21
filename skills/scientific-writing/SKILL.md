@@ -1,483 +1,356 @@
 ---
 name: scientific-writing
-description: "Core skill for the deep research and writing tool. Write scientific manuscripts in full paragraphs (never bullet points). Use two-stage process: (1) create section outlines with key points using research-lookup, (2) convert to flowing prose. IMRAD structure, citations (APA/AMA/Vancouver), figures/tables, reporting guidelines (CONSORT/STROBE/PRISMA), for research papers and journal submissions."
-allowed-tools: [Read, Write, Edit, Bash]
+description: Draft, revise, and audit scientific manuscripts or reports with explicit evidence provenance, reporting-guideline coverage, authorship accountability, confidentiality controls, and local consistency checks. Use for manuscript sections, references, declarations, tables, figures, or submission preparation when scientific accuracy and traceability matter.
+license: MIT
+compatibility: Requires Python 3.11+ only for optional dependency-free local CLIs; core guidance is platform-neutral. Bundled tools are offline and require no API keys.
+metadata:
+  version: "2.0"
+  skill-author: K-Dense Inc.
 ---
 
 # Scientific Writing
 
-## Overview
+## Purpose
 
-**This is the core skill for the deep research and writing tool**—combining AI-driven deep research with well-formatted written outputs. Every document produced is backed by comprehensive literature search and verified citations through the research-lookup skill.
+Produce clear scientific prose without inventing evidence or concealing uncertainty.
+Keep drafting, evidence verification, and submission approval as separate stages.
 
-Scientific writing is a process for communicating research with precision and clarity. Write manuscripts using IMRAD structure, citations (APA/AMA/Vancouver), figures/tables, and reporting guidelines (CONSORT/STROBE/PRISMA). Apply this skill for research papers and journal submissions.
+The accountable human authors control scientific decisions and final approval. AI is
+not an author, and generated fluency is never evidence [SW-S01, SW-S03].
 
-**Critical Principle: Always write in full paragraphs with flowing prose. Never submit bullet points in the final manuscript.** Use a two-stage process: first create section outlines with key points using research-lookup, then convert those outlines into complete paragraphs.
+## Non-negotiable safety rules
 
-## When to Use This Skill
+### Confidentiality
 
-This skill should be used when:
-- Writing or revising any section of a scientific manuscript (abstract, introduction, methods, results, discussion)
-- Structuring a research paper using IMRAD or other standard formats
-- Formatting citations and references in specific styles (APA, AMA, Vancouver, Chicago, IEEE)
-- Creating, formatting, or improving figures, tables, and data visualizations
-- Applying study-specific reporting guidelines (CONSORT for trials, STROBE for observational studies, PRISMA for reviews)
-- Drafting abstracts that meet journal requirements (structured or unstructured)
-- Preparing manuscripts for submission to specific journals
-- Improving writing clarity, conciseness, and precision
-- Ensuring proper use of field-specific terminology and nomenclature
-- Addressing reviewer comments and revising manuscripts
+Do not send unpublished manuscripts, peer-review or editorial material, sensitive or
+restricted data, PHI or other personal data, proprietary content, or source documents
+to an external service without:
 
-## Visual Enhancement with Scientific Schematics
+1. explicit authorization from a person or body empowered to grant it; and
+2. a documented review of journal, institutional, funder, consent, ethics, contractual,
+   legal, and data-use policy.
 
-**⚠️ MANDATORY: Every scientific paper MUST include at least 1-2 AI-generated figures using the scientific-schematics skill.**
+When authorization or policy is unclear, keep processing local and use only the minimum
+metadata needed. De-identification requires expert review; removing obvious names is
+not sufficient. See `references/authorship_ai_confidentiality.md`.
 
-This is not optional. Scientific papers without visual elements are incomplete. Before finalizing any document:
-1. Generate at minimum ONE schematic or diagram using scientific-schematics
-2. Prefer 2-3 figures for comprehensive papers (methods flowchart, results visualization, conceptual diagram)
+### No fabrication
 
-**How to generate figures:**
-- Use the **scientific-schematics** skill to generate AI-powered publication-quality diagrams
-- Simply describe your desired diagram in natural language
-- Nano Banana Pro will automatically generate, review, and refine the schematic
+Never invent or complete:
 
-**How to generate schematics:**
+- citations, references, DOI, PMID, PMCID, ISBN, URLs, or quotations;
+- results, data values, denominators, sample sizes, units, effect estimates,
+  uncertainty, statistical tests, or significance claims;
+- methods, materials, protocol details, software versions, analysis choices, or
+  deviations;
+- registrations, approvals, consent, ethics statements, participant details, or dates;
+- authors, author order, CRediT roles, acknowledgments, or permissions;
+- funding, sponsor roles, conflicts, data or code availability, or AI disclosures.
+
+Use an explicit missing, unverified, or not-applicable state. Do not substitute plausible
+boilerplate.
+
+### Evidence binding
+
+Every factual or numeric manuscript claim must map to verified evidence IDs. A human
+verifier must open the source, confirm the proposition and locator, verify bibliographic
+metadata, and record who verified it and when.
+
+Search snippets, generated summaries, memory, and another work's bibliography may aid
+discovery but do not verify a claim. See `references/evidence_workflow.md`.
+
+### Scientific fidelity
+
+- Preserve uncertainty and alternative explanations.
+- Distinguish confirmatory, exploratory, descriptive, and post hoc work.
+- Keep methods and results consistent.
+- Reconcile units, denominators, sample sizes, populations, time points, and labels.
+- Report negative, null, adverse, unexpected, failed, and inconclusive findings when
+  they belong to the study record.
+- State concrete limitations and bound generalizability.
+- Do not convert association into causation or non-significance into equivalence.
+
+## Intake
+
+Before drafting, obtain or mark unresolved:
+
+- document type, study design, stage, audience, and target venue;
+- current author instructions and policy access date;
+- protocol, registration, analysis plan, amendments, and reporting guideline;
+- manuscript or section scope;
+- verified source manifest and claim registry;
+- methods, results, tables, figures, and supplements;
+- authorship, CRediT, declarations, and approval records;
+- confidentiality classification and authorized processing boundary;
+- data, code, materials, and repository constraints.
+
+Do not ask for restricted source material if metadata or a local user-run audit is
+sufficient.
+
+## Workflow
+
+### 1. Establish the local workspace
+
+For a new draft, optionally generate fail-closed Markdown, JSON, and CSV scaffolds:
+
 ```bash
-python scripts/generate_schematic.py "your diagram description" -o figures/output.png
+python3 scripts/scaffold_manuscript.py \
+  --output-dir ./draft-workspace \
+  --document-id local-draft \
+  --study-design randomized_trial \
+  --guideline consort-2025
 ```
 
-The AI will automatically:
-- Create publication-quality images with proper formatting
-- Review and refine through multiple iterations
-- Ensure accessibility (colorblind-friendly, high contrast)
-- Save outputs in the figures/ directory
+The generator never overwrites files. Its output is explicitly not submission-ready and
+contains placeholders that the linter rejects.
 
-**When to add schematics:**
-- Study design and methodology flowcharts (CONSORT, PRISMA, STROBE)
-- Conceptual framework diagrams
-- Experimental workflow illustrations
-- Data analysis pipeline diagrams
-- Biological pathway or mechanism diagrams
-- System architecture visualizations
-- Any complex concept that benefits from visualization
+### 2. Select reporting guidance
 
-For detailed guidance on creating schematics, refer to the scientific-schematics skill documentation.
+Choose by actual design and article type, then open the current official statement,
+checklist, explanation document, extensions, and target-journal instructions.
 
----
-
-## Core Capabilities
-
-### 1. Manuscript Structure and Organization
-
-**IMRAD Format**: Guide papers through the standard Introduction, Methods, Results, And Discussion structure used across most scientific disciplines. This includes:
-- **Introduction**: Establish research context, identify gaps, state objectives
-- **Methods**: Detail study design, populations, procedures, and analysis approaches
-- **Results**: Present findings objectively without interpretation
-- **Discussion**: Interpret results, acknowledge limitations, propose future directions
-
-For detailed guidance on IMRAD structure, refer to `references/imrad_structure.md`.
-
-**Alternative Structures**: Support discipline-specific formats including:
-- Review articles (narrative, systematic, scoping)
-- Case reports and case series
-- Meta-analyses and pooled analyses
-- Theoretical/modeling papers
-- Methods papers and protocols
-
-### 2. Section-Specific Writing Guidance
-
-**Abstract Composition**: Craft concise, standalone summaries (100-250 words) that capture the paper's purpose, methods, results, and conclusions. Support both structured abstracts (with labeled sections) and unstructured single-paragraph formats.
-
-**Introduction Development**: Build compelling introductions that:
-- Establish the research problem's importance
-- Review relevant literature systematically
-- Identify knowledge gaps or controversies
-- State clear research questions or hypotheses
-- Explain the study's novelty and significance
-
-**Methods Documentation**: Ensure reproducibility through:
-- Detailed participant/sample descriptions
-- Clear procedural documentation
-- Statistical methods with justification
-- Equipment and materials specifications
-- Ethical approval and consent statements
-
-**Results Presentation**: Present findings with:
-- Logical flow from primary to secondary outcomes
-- Integration with figures and tables
-- Statistical significance with effect sizes
-- Objective reporting without interpretation
-
-**Discussion Construction**: Synthesize findings by:
-- Relating results to research questions
-- Comparing with existing literature
-- Acknowledging limitations honestly
-- Proposing mechanistic explanations
-- Suggesting practical implications and future research
-
-### 3. Citation and Reference Management
-
-Apply citation styles correctly across disciplines. For comprehensive style guides, refer to `references/citation_styles.md`.
-
-**Major Citation Styles:**
-- **AMA (American Medical Association)**: Numbered superscript citations, common in medicine
-- **Vancouver**: Numbered citations in square brackets, biomedical standard
-- **APA (American Psychological Association)**: Author-date in-text citations, common in social sciences
-- **Chicago**: Notes-bibliography or author-date, humanities and sciences
-- **IEEE**: Numbered square brackets, engineering and computer science
-
-**Best Practices:**
-- Cite primary sources when possible
-- Include recent literature (last 5-10 years for active fields)
-- Balance citation distribution across introduction and discussion
-- Verify all citations against original sources
-- Use reference management software (Zotero, Mendeley, EndNote)
-
-### 4. Figures and Tables
-
-Create effective data visualizations that enhance comprehension. For detailed best practices, refer to `references/figures_tables.md`.
-
-**When to Use Tables vs. Figures:**
-- **Tables**: Precise numerical data, complex datasets, multiple variables requiring exact values
-- **Figures**: Trends, patterns, relationships, comparisons best understood visually
-
-**Design Principles:**
-- Make each table/figure self-explanatory with complete captions
-- Use consistent formatting and terminology across all display items
-- Label all axes, columns, and rows with units
-- Include sample sizes (n) and statistical annotations
-- Follow the "one table/figure per 1000 words" guideline
-- Avoid duplicating information between text, tables, and figures
-
-**Common Figure Types:**
-- Bar graphs: Comparing discrete categories
-- Line graphs: Showing trends over time
-- Scatterplots: Displaying correlations
-- Box plots: Showing distributions and outliers
-- Heatmaps: Visualizing matrices and patterns
-
-### 5. Reporting Guidelines by Study Type
-
-Ensure completeness and transparency by following established reporting standards. For comprehensive guideline details, refer to `references/reporting_guidelines.md`.
-
-**Key Guidelines:**
-- **CONSORT**: Randomized controlled trials
-- **STROBE**: Observational studies (cohort, case-control, cross-sectional)
-- **PRISMA**: Systematic reviews and meta-analyses
-- **STARD**: Diagnostic accuracy studies
-- **TRIPOD**: Prediction model studies
-- **ARRIVE**: Animal research
-- **CARE**: Case reports
-- **SQUIRE**: Quality improvement studies
-- **SPIRIT**: Study protocols for clinical trials
-- **CHEERS**: Economic evaluations
-
-Each guideline provides checklists ensuring all critical methodological elements are reported.
-
-### 6. Writing Principles and Style
-
-Apply fundamental scientific writing principles. For detailed guidance, refer to `references/writing_principles.md`.
-
-**Clarity**:
-- Use precise, unambiguous language
-- Define technical terms and abbreviations at first use
-- Maintain logical flow within and between paragraphs
-- Use active voice when appropriate for clarity
-
-**Conciseness**:
-- Eliminate redundant words and phrases
-- Favor shorter sentences (15-20 words average)
-- Remove unnecessary qualifiers
-- Respect word limits strictly
-
-**Accuracy**:
-- Report exact values with appropriate precision
-- Use consistent terminology throughout
-- Distinguish between observations and interpretations
-- Acknowledge uncertainty appropriately
-
-**Objectivity**:
-- Present results without bias
-- Avoid overstating findings or implications
-- Acknowledge conflicting evidence
-- Maintain professional, neutral tone
-
-### 7. Writing Process: From Outline to Full Paragraphs
-
-**CRITICAL: Always write in full paragraphs, never submit bullet points in scientific papers.**
-
-Scientific papers must be written in complete, flowing prose. Use this two-stage approach for effective writing:
-
-**Stage 1: Create Section Outlines with Key Points**
-
-When starting a new section:
-1. Use the research-lookup skill to gather relevant literature and data
-2. Create a structured outline with bullet points marking:
-   - Main arguments or findings to present
-   - Key studies to cite
-   - Data points and statistics to include
-   - Logical flow and organization
-3. These bullet points serve as scaffolding—they are NOT the final manuscript
-
-**Example outline (Introduction section):**
-```
-- Background: AI in drug discovery gaining traction
-  * Cite recent reviews (Smith 2023, Jones 2024)
-  * Traditional methods are slow and expensive
-- Gap: Limited application to rare diseases
-  * Only 2 prior studies (Lee 2022, Chen 2023)
-  * Small datasets remain a challenge
-- Our approach: Transfer learning from common diseases
-  * Novel architecture combining X and Y
-- Study objectives: Validate on 3 rare disease datasets
+```bash
+python3 scripts/select_reporting_guidelines.py select \
+  --study-design randomized_trial
 ```
 
-**Stage 2: Convert Key Points to Full Paragraphs**
+Current major routes researched on 2026-07-24 include CONSORT 2025, SPIRIT 2025,
+PRISMA 2020, STROBE, STARD and STARD-AI, TRIPOD+AI, CARE, ARRIVE 2.0, SQUIRE 2.0,
+and CHEERS 2022 [SW-S06–SW-S18].
 
-Once the outline is complete, expand each bullet point into proper prose:
+The selector is non-scoring. It does not certify quality, compliance, completeness, or
+acceptance. See `references/reporting_guidelines.md`.
 
-1. **Transform bullet points into complete sentences** with subjects, verbs, and objects
-2. **Add transitions** between sentences and ideas (however, moreover, in contrast, subsequently)
-3. **Integrate citations naturally** within sentences, not as lists
-4. **Expand with context and explanation** that bullet points omit
-5. **Ensure logical flow** from one sentence to the next within each paragraph
-6. **Vary sentence structure** to maintain reader engagement
+### 3. Build the evidence record
 
-**Example conversion to prose:**
+Assign:
 
-```
-Artificial intelligence approaches have gained significant traction in drug discovery 
-pipelines over the past decade (Smith, 2023; Jones, 2024). While these computational 
-methods show promise for accelerating the identification of therapeutic candidates, 
-traditional experimental approaches remain slow and resource-intensive, often requiring 
-years of laboratory work and substantial financial investment. However, the application 
-of AI to rare diseases has been limited, with only two prior studies demonstrating 
-proof-of-concept results (Lee, 2022; Chen, 2023). The primary obstacle has been the 
-scarcity of training data for conditions affecting small patient populations. 
+- `E` IDs to sources in `source_manifest.json`;
+- `C` IDs to claims in `claims.csv`;
+- `N`, `M`, `O`, and `R` IDs to numeric facts, methods, outcomes, and results in
+  `consistency_manifest.json`.
 
-To address this challenge, we developed a transfer learning approach that leverages 
-knowledge from well-characterized common diseases to predict therapeutic targets for 
-rare conditions. Our novel neural architecture combines convolutional layers for 
-molecular feature extraction with attention mechanisms for protein-ligand interaction 
-modeling. The objective of this study was to validate our approach across three 
-independent rare disease datasets, assessing both predictive accuracy and biological 
-interpretability of the results.
+Store a hash of claim text in CSV rather than raw claim text. During drafting, append:
+
+```text
+[claim:C001] [evidence:E001,E002]
 ```
 
-**Key Differences Between Outlines and Final Text:**
+Do not mark a source verified until an accountable human has opened it and confirmed
+the exact support.
 
-| Outline (Planning Stage) | Final Manuscript |
-|--------------------------|------------------|
-| Bullet points and fragments | Complete sentences and paragraphs |
-| Telegraphic notes | Full explanations with context |
-| List of citations | Citations integrated into prose |
-| Abbreviated ideas | Developed arguments with transitions |
-| For your eyes only | For publication and peer review |
+### 4. Create an evidence outline
 
-**Common Mistakes to Avoid:**
+Outline only from recorded evidence:
 
-- ❌ **Never** leave bullet points in the final manuscript
-- ❌ **Never** submit lists where paragraphs should be
-- ❌ **Don't** use numbered or bulleted lists in Results or Discussion sections (except for specific cases like study hypotheses or inclusion criteria)
-- ❌ **Don't** write sentence fragments or incomplete thoughts
-- ✅ **Do** use occasional lists only in Methods (e.g., inclusion/exclusion criteria, materials lists)
-- ✅ **Do** ensure every section flows as connected prose
-- ✅ **Do** read paragraphs aloud to check for natural flow
+- objective or question;
+- section purpose;
+- claim IDs and evidence IDs;
+- methods and result IDs;
+- analysis intent and uncertainty;
+- unresolved conflicts or missing information;
+- applicable reporting topics.
 
-**When Lists ARE Acceptable (Limited Cases):**
+Keep unsupported content in an unresolved-issues list, not manuscript prose.
 
-Lists may appear in scientific papers only in specific contexts:
-- **Methods**: Inclusion/exclusion criteria, materials and reagents, participant characteristics
-- **Supplementary Materials**: Extended protocols, equipment lists, detailed parameters
-- **Never in**: Abstract, Introduction, Results, Discussion, Conclusions
+### 5. Draft without adding facts
 
-**Integration with Research Lookup:**
+Transform the verified outline into venue-appropriate prose. Preserve all IDs during
+drafting.
 
-The research-lookup skill is essential for Stage 1 (creating outlines):
-1. Search for relevant papers using research-lookup
-2. Extract key findings, methods, and data
-3. Organize findings as bullet points in your outline
-4. Then convert the outline to full paragraphs in Stage 2
+- Match title and abstract to the completed main text.
+- Describe methods as performed.
+- Present results in the declared order and analysis population.
+- Separate result from interpretation unless the venue combines them.
+- Compare with prior evidence only after verifying it.
+- Keep conclusions within the observed design, population, and uncertainty.
 
-This two-stage process ensures you:
-- Gather and organize information systematically
-- Create logical structure before writing
-- Produce polished, publication-ready prose
-- Maintain focus on the narrative flow
+Use IMRAD only when appropriate. Structured abstracts, lists, combined sections, and
+alternative structures depend on study design and venue. See
+`references/imrad_structure.md` and `references/writing_principles.md`.
 
-### 8. Journal-Specific Formatting
+### 6. Reconcile methods and results
 
-Adapt manuscripts to journal requirements:
-- Follow author guidelines for structure, length, and format
-- Apply journal-specific citation styles
-- Meet figure/table specifications (resolution, file formats, dimensions)
-- Include required statements (funding, conflicts of interest, data availability, ethical approval)
-- Adhere to word limits for each section
-- Format according to template requirements when provided
+Record repeated numeric facts and method-result mappings, then run:
 
-### 9. Field-Specific Language and Terminology
+```bash
+python3 scripts/check_consistency.py consistency_manifest.json
+```
 
-Adapt language, terminology, and conventions to match the specific scientific discipline. Each field has established vocabulary, preferred phrasings, and domain-specific conventions that signal expertise and ensure clarity for the target audience.
+Resolve every mismatch manually. A changed value may be a legitimate analysis-set
+difference, but that difference must be named rather than silently normalized.
 
-**Identify Field-Specific Linguistic Conventions:**
-- Review terminology used in recent high-impact papers in the target journal
-- Note field-specific abbreviations, units, and notation systems
-- Identify preferred terms (e.g., "participants" vs. "subjects," "compound" vs. "drug," "specimens" vs. "samples")
-- Observe how methods, organisms, or techniques are typically described
+### 7. Verify citations and claims
 
-**Biomedical and Clinical Sciences:**
-- Use precise anatomical and clinical terminology (e.g., "myocardial infarction" not "heart attack" in formal writing)
-- Follow standardized disease nomenclature (ICD, DSM, SNOMED-CT)
-- Specify drug names using generic names first, brand names in parentheses if needed
-- Use "patients" for clinical studies, "participants" for community-based research
-- Follow Human Genome Variation Society (HGVS) nomenclature for genetic variants
-- Report lab values with standard units (SI units in most international journals)
+```bash
+python3 scripts/validate_manifest.py source_manifest.json \
+  --kind source --require-verified
+python3 scripts/audit_claims.py manuscript.md claims.csv source_manifest.json
+python3 scripts/check_references.py source_manifest.json
+```
 
-**Molecular Biology and Genetics:**
-- Use italics for gene symbols (e.g., *TP53*), regular font for proteins (e.g., p53)
-- Follow species-specific gene nomenclature (uppercase for human: *BRCA1*; sentence case for mouse: *Brca1*)
-- Specify organism names in full at first mention, then use accepted abbreviations (e.g., *Escherichia coli*, then *E. coli*)
-- Use standard genetic notation (e.g., +/+, +/-, -/- for genotypes)
-- Employ established terminology for molecular techniques (e.g., "quantitative PCR" or "qPCR," not "real-time PCR")
+The reference checker validates syntax and duplicate identifiers without network
+resolution. A human must still compare every identifier and quotation with the opened
+source. Follow NLM *Citing Medicine* or the current official style required by the
+venue [SW-S20, SW-S21].
 
-**Chemistry and Pharmaceutical Sciences:**
-- Follow IUPAC nomenclature for chemical compounds
-- Use systematic names for novel compounds, common names for well-known substances
-- Specify chemical structures using standard notation (e.g., SMILES, InChI for databases)
-- Report concentrations with appropriate units (mM, μM, nM, or % w/v, v/v)
-- Describe synthesis routes using accepted reaction nomenclature
-- Use terms like "bioavailability," "pharmacokinetics," "IC50" consistently with field definitions
+### 8. Validate authorship and disclosure
 
-**Ecology and Environmental Sciences:**
-- Use binomial nomenclature for species (italicized: *Homo sapiens*)
-- Specify taxonomic authorities at first species mention when relevant
-- Employ standardized habitat and ecosystem classifications
-- Use consistent terminology for ecological metrics (e.g., "species richness," "Shannon diversity index")
-- Describe sampling methods with field-standard terms (e.g., "transect," "quadrat," "mark-recapture")
+Use journal criteria for authorship. Record the standardized CRediT roles as
+contribution metadata; CRediT does not itself define authorship [SW-S19].
 
-**Physics and Engineering:**
-- Follow SI units consistently unless field conventions dictate otherwise
-- Use standard notation for physical quantities (scalars vs. vectors, tensors)
-- Employ established terminology for phenomena (e.g., "quantum entanglement," "laminar flow")
-- Specify equipment with model numbers and manufacturers when relevant
-- Use mathematical notation consistent with field standards (e.g., ℏ for reduced Planck constant)
+If AI was used, humans must verify all affected content and disclose the tool and
+purpose according to current journal and publisher policy. ICMJE's January 2026
+Recommendations require transparency and retain human accountability [SW-S01, SW-S02].
 
-**Neuroscience:**
-- Use standardized brain region nomenclature (e.g., refer to atlases like Allen Brain Atlas)
-- Specify coordinates for brain regions using established stereotaxic systems
-- Follow conventions for neural terminology (e.g., "action potential" not "spike" in formal writing)
-- Use "neural activity," "neuronal firing," "brain activation" appropriately based on measurement method
-- Describe recording techniques with proper specificity (e.g., "whole-cell patch clamp," "extracellular recording")
+```bash
+python3 scripts/validate_authorship.py authorship.json
+```
 
-**Social and Behavioral Sciences:**
-- Use person-first language when appropriate (e.g., "people with schizophrenia" not "schizophrenics")
-- Employ standardized psychological constructs and validated assessment names
-- Follow APA guidelines for reducing bias in language
-- Specify theoretical frameworks using established terminology
-- Use "participants" rather than "subjects" for human research
+Do not generate a disclosure from assumptions. See
+`references/authorship_ai_confidentiality.md`.
 
-**General Principles:**
+### 9. Review declarations and open-science statements
 
-**Match Audience Expertise:**
-- For specialized journals: Use field-specific terminology freely, define only highly specialized or novel terms
-- For broad-impact journals (e.g., *Nature*, *Science*): Define more technical terms, provide context for specialized concepts
-- For interdisciplinary audiences: Balance precision with accessibility, define terms at first use
+Verify each statement independently:
 
-**Define Technical Terms Strategically:**
-- Define abbreviations at first use: "messenger RNA (mRNA)"
-- Provide brief explanations for specialized techniques when writing for broader audiences
-- Avoid over-defining terms well-known to the target audience (signals unfamiliarity with field)
-- Create a glossary if numerous specialized terms are unavoidable
+- ethics and consent;
+- registration and protocol;
+- funding and sponsor role;
+- conflicts and relationships;
+- author contributions and acknowledgments;
+- data, code, materials, and protocol availability;
+- AI use.
 
-**Maintain Consistency:**
-- Use the same term for the same concept throughout (don't alternate between "medication," "drug," and "pharmaceutical")
-- Follow a consistent system for abbreviations (decide on "PCR" or "polymerase chain reaction" after first definition)
-- Apply the same nomenclature system throughout (especially for genes, species, chemicals)
+Be as open as rights and responsibilities permit, but do not expose confidential,
+personal, proprietary, licensed, or protected information. Record actual access
+conditions. See `references/research_integrity_open_science.md`.
 
-**Avoid Field Mixing Errors:**
-- Don't use clinical terminology for basic science (e.g., don't call mice "patients")
-- Avoid colloquialisms or overly general terms in place of precise field terminology
-- Don't import terminology from adjacent fields without ensuring proper usage
+### 10. Use figures and tables only when warranted
 
-**Verify Terminology Usage:**
-- Consult field-specific style guides and nomenclature resources
-- Check how terms are used in recent papers from the target journal
-- Use domain-specific databases and ontologies (e.g., Gene Ontology, MeSH terms)
-- When uncertain, cite a key reference that establishes terminology
+Figures and tables are optional and provenance-bound. This skill does not generate
+images or schematics.
 
-### 10. Common Pitfalls to Avoid
+For every retained display:
 
-**Top Rejection Reasons:**
-1. Inappropriate, incomplete, or insufficiently described statistics
-2. Over-interpretation of results or unsupported conclusions
-3. Poorly described methods affecting reproducibility
-4. Small, biased, or inappropriate samples
-5. Poor writing quality or difficult-to-follow text
-6. Inadequate literature review or context
-7. Figures and tables that are unclear or poorly designed
-8. Failure to follow reporting guidelines
+- link source data, code, transformations, and evidence IDs;
+- reconcile values with prose and registries;
+- document image processing, permissions, and licenses;
+- include units, denominators, sample sizes, uncertainty, and analysis population;
+- provide alt text and redundant non-color cues;
+- perform a manual accessibility and scientific check at final size.
 
-**Writing Quality Issues:**
-- Mixing tenses inappropriately (use past tense for methods/results, present for established facts)
-- Excessive jargon or undefined acronyms
-- Paragraph breaks that disrupt logical flow
-- Missing transitions between sections
-- Inconsistent notation or terminology
+See `references/figures_tables.md`.
 
-## Workflow for Manuscript Development
+### 11. Record non-scoring guideline coverage
 
-**Stage 1: Planning**
-1. Identify target journal and review author guidelines
-2. Determine applicable reporting guideline (CONSORT, STROBE, etc.)
-3. Outline manuscript structure (usually IMRAD)
-4. Plan figures and tables as the backbone of the paper
+Record each bundled high-level topic as addressed, not applicable with rationale, or
+missing:
 
-**Stage 2: Drafting** (Use two-stage writing process for each section)
-1. Start with figures and tables (the core data story)
-2. For each section below, follow the two-stage process:
-   - **First**: Create outline with bullet points using research-lookup
-   - **Second**: Convert bullet points to full paragraphs with flowing prose
-3. Write Methods (often easiest to draft first)
-4. Draft Results (describing figures/tables objectively)
-5. Compose Discussion (interpreting findings)
-6. Write Introduction (setting up the research question)
-7. Craft Abstract (synthesizing the complete story)
-8. Create Title (concise and descriptive)
+```bash
+python3 scripts/select_reporting_guidelines.py check reporting_coverage.json
+```
 
-**Remember**: Bullet points are for planning only—the final manuscript must be in complete paragraphs.
+Then complete the official checklist using actual manuscript locations. Never claim
+adherence merely because the local coverage file passes.
 
-**Stage 3: Revision**
-1. Check logical flow and "red thread" throughout
-2. Verify consistency in terminology and notation
-3. Ensure figures/tables are self-explanatory
-4. Confirm adherence to reporting guidelines
-5. Verify all citations are accurate and properly formatted
-6. Check word counts for each section
-7. Proofread for grammar, spelling, and clarity
+### 12. Lint and approve
 
-**Stage 4: Final Preparation**
-1. Format according to journal requirements
-2. Prepare supplementary materials
-3. Write cover letter highlighting significance
-4. Complete submission checklists
-5. Gather all required statements and forms
+```bash
+python3 scripts/validate_manifest.py manuscript_manifest.json --kind manuscript
+python3 scripts/lint_manuscript.py manuscript.md \
+  --manifest manuscript_manifest.json
+```
 
-## Integration with Other Scientific Skills
+The linter reports issue codes and line numbers without echoing manuscript text.
+Sensitive-content warnings require manual review and are not a de-identification
+certificate.
 
-This skill works effectively with:
-- **Data analysis skills**: For generating results to report
-- **Statistical analysis**: For determining appropriate statistical presentations
-- **Literature review skills**: For contextualizing research
-- **Figure creation tools**: For developing publication-quality visualizations
+Only accountable humans may:
 
-## References
+- resolve scientific ambiguities;
+- approve author order and declarations;
+- approve external disclosure or transfer;
+- set `submission_ready` to true;
+- remove the draft banner;
+- authorize submission.
 
-This skill includes comprehensive reference files covering specific aspects of scientific writing:
+## Revision and peer review
 
-- `references/imrad_structure.md`: Detailed guide to IMRAD format and section-specific content
-- `references/citation_styles.md`: Complete citation style guides (APA, AMA, Vancouver, Chicago, IEEE)
-- `references/figures_tables.md`: Best practices for creating effective data visualizations
-- `references/reporting_guidelines.md`: Study-specific reporting standards and checklists
-- `references/writing_principles.md`: Core principles of effective scientific communication
+Treat reviewer material as confidential. Do not upload it to an external service without
+the required authorization and policy review [SW-S01, SW-S24].
 
-Load these references as needed when working on specific aspects of scientific writing.
+For each requested change:
+
+1. record the comment without exposing it outside the approved boundary;
+2. classify it as editorial, scientific, statistical, policy, or unresolved;
+3. identify affected claims, evidence, methods, results, and displays;
+4. revise the registries before prose when facts change;
+5. re-run every affected audit;
+6. draft a response that states what changed and where;
+7. obtain human approval.
+
+Do not comply with a request that would fabricate, hide, overstate, or breach policy.
+
+## Current policy caution
+
+COPE's 2017 Core Practices were retired in 2024. As of 2026-07-24, COPE announced that
+a replacement Code of Conduct would be published in 2026; do not describe the archived
+Core Practices as current membership standards [SW-S04, SW-S05]. Distinguish formal
+COPE positions from discussion documents, webinars, comments, and case advice.
+
+## Formatting and submission
+
+The former LaTeX assets were removed because a generic polished template could allow
+plausible placeholders to ship. Use the Markdown scaffold and structured records.
+Apply the target venue's current controlled template only after verification.
+
+See:
+
+- `assets/REPORT_FORMATTING_GUIDE.md`
+- `references/professional_report_formatting.md`
+- `references/journal_policies.md`
+
+Formatting cannot convert an incomplete evidence record into a submission-ready paper.
+
+## Bundled files
+
+### Assets
+
+- `assets/manuscript_scaffold.md`
+- `assets/manuscript_manifest_template.json`
+- `assets/source_manifest_template.json`
+- `assets/claim_evidence_template.csv`
+- `assets/consistency_manifest_template.json`
+- `assets/authorship_template.json`
+- `assets/reporting_coverage_template.json`
+- `assets/reporting_guidelines.json`
+
+### Scripts
+
+- `scripts/scaffold_manuscript.py`
+- `scripts/validate_manifest.py`
+- `scripts/select_reporting_guidelines.py`
+- `scripts/audit_claims.py`
+- `scripts/check_consistency.py`
+- `scripts/check_references.py`
+- `scripts/validate_authorship.py`
+- `scripts/lint_manuscript.py`
+
+All scripts are local, deterministic, bounded, dependency-free, and network-free. See
+`references/cli_reference.md`.
+
+### References
+
+- `references/evidence_workflow.md`
+- `references/writing_principles.md`
+- `references/imrad_structure.md`
+- `references/citation_styles.md`
+- `references/reporting_guidelines.md`
+- `references/figures_tables.md`
+- `references/authorship_ai_confidentiality.md`
+- `references/research_integrity_open_science.md`
+- `references/journal_policies.md`
+- `references/professional_report_formatting.md`
+- `references/cli_reference.md`
+- `references/source_ledger.md`

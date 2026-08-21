@@ -1,22 +1,22 @@
 ---
 name: gwas-prs
 description: Calculate polygenic risk scores from DTC genetic data using the PGS Catalog
-version: 0.1.0
+license: MIT
 metadata:
-  genetind:
+  version: 0.1.0
+  openclaw:
     requires:
       bins:
-        - python3
-      env: []
-      config: []
+      - python3
     always: false
-    emoji: "🎯"
+    emoji: 🎯
     homepage: https://www.pgscatalog.org
-    os: [macos, linux]
+    os:
+    - darwin
+    - linux
     install:
-      - kind: uv
-        package: requests
-        bins: []
+    - kind: uv
+      package: requests
 ---
 
 # Polygenic Risk Score Calculator (GWAS-PRS)
@@ -173,6 +173,6 @@ This skill is invoked by the Bio Orchestrator when:
 
 It can be chained with:
 - **pharmgx-reporter**: PRS provides disease risk context; PharmGx provides drug metabolism context. Together they give a comprehensive genomic health report.
-- **nutrigx_advisor**: Combine PRS for metabolic traits (T2D, BMI) with nutrigenomic recommendations.
+- **nutrigx**: Combine PRS for metabolic traits (T2D, BMI) with nutrigenomic recommendations.
 - **claw-ancestry-pca**: Ancestry estimation helps validate whether the PRS reference population is appropriate for the individual.
 - **clinpgx**: Cross-reference gene-drug interactions for conditions flagged as elevated risk by PRS.

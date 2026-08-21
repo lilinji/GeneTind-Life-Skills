@@ -1,25 +1,22 @@
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
+'''Convert a phylogenetic tree between formats, writing to a temp dir.
+Demonstrates that conversion to a lower-capability format is lossy: phyloXML holds
+typed annotations that Nexus and Newick cannot, so a phyloXML->newick step drops them.'''
+# Reference: BioPython 1.83+ | Verify API if version differs
 
-'''Convert phylogenetic tree between formats'''
-
-from Bio import Phylo
+import os
+import tempfile
 from io import StringIO
+from Bio import Phylo
 
 tree_string = '((A:0.1,B:0.2):0.3,(C:0.4,D:0.5):0.6);'
 tree = Phylo.read(StringIO(tree_string), 'newick')
 
-Phylo.write(tree, 'output.xml', 'phyloxml')
-print('Converted Newick to PhyloXML')
+out = tempfile.mkdtemp(prefix='treeio_')
+xml_path = os.path.join(out, 'tree.xml')
+nex_path = os.path.join(out, 'tree.nex')
 
-Phylo.convert('output.xml', 'phyloxml', 'output.nex', 'nexus')
-print('Converted PhyloXML to Nexus')
+Phylo.write(tree, xml_path, 'phyloxml')          # phyloXML is Bio.Phylo's richest format
+Phylo.convert(xml_path, 'phyloxml', nex_path, 'nexus')   # Nexus cannot hold typed phyloXML annotations
 
-__AUTHOR_SIGNATURE__ = "9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE"
+print(f'Wrote {xml_path} and {nex_path}')
+print('Topology survives; typed phyloXML annotations would not survive a step down to plain Newick.')

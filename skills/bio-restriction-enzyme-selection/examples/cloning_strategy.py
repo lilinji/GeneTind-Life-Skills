@@ -1,14 +1,7 @@
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
 '''Find enzyme pairs for directional cloning'''
+# Reference: biopython 1.83+ (API verified on 1.86) | Verify API if version differs
+# Directional cloning needs two DIFFERENT ends: the insert goes in one orientation and
+# the vector's two incompatible ends cannot self-ligate (the biggest background reducer).
 
 from Bio import SeqIO
 from Bio.Restriction import Analysis, CommOnly
@@ -23,8 +16,8 @@ print('=' * 60)
 vec_analysis = Analysis(CommOnly, vector.seq, linear=False)
 ins_analysis = Analysis(CommOnly, insert.seq)
 
-vec_once = set(vec_analysis.once_cutters().keys())
-ins_non = set(ins_analysis.only_dont_cut())
+vec_once = set(vec_analysis.with_N_sites(1))
+ins_non = set(ins_analysis.without_site())
 
 candidates = vec_once & ins_non
 
@@ -54,5 +47,3 @@ if five_prime and three_prime:
     print(f"\n\nSuggested pair for directional cloning:")
     print(f"  5' end: {e1} ({e1.site})")
     print(f"  3' end: {e2} ({e2.site})")
-
-__AUTHOR_SIGNATURE__ = "9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE"

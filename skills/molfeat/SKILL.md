@@ -1,6 +1,12 @@
 ---
 name: molfeat
-description: "Molecular featurization for ML (100+ featurizers). ECFP, MACCS, descriptors, pretrained models (ChemBERTa), convert SMILES to features, for QSAR and molecular ML."
+description: Molecular featurization for ML (100+ featurizers). ECFP, MACCS, descriptors, pretrained models (ChemBERTa), convert SMILES to features, for QSAR and molecular ML.
+license: Apache-2.0 license
+allowed-tools: Read Write Edit Bash
+compatibility: Requires Python 3.9–3.10 (molfeat 0.11.0 does not support 3.11+). Requires datamol, PyTorch, and optional extras for GNN/transformer models.
+metadata:
+  version: "1.1"
+  skill-author: K-Dense Inc.
 ---
 
 # Molfeat - Molecular Featurization Hub
@@ -8,6 +14,8 @@ description: "Molecular featurization for ML (100+ featurizers). ECFP, MACCS, de
 ## Overview
 
 Molfeat is a comprehensive Python library for molecular featurization that unifies 100+ pre-trained embeddings and hand-crafted featurizers. Convert chemical structures (SMILES strings or RDKit molecules) into numerical representations for machine learning tasks including QSAR modeling, virtual screening, similarity searching, and deep learning applications. Features fast parallel processing, scikit-learn compatible transformers, and built-in caching.
+
+**Version note:** Examples target **molfeat 0.11.0** (PyPI stable, May 2025). Requires **Python 3.9–3.10** (`requires-python` caps below 3.11). Depends on **datamol ≥0.8.0** and **PyTorch ≥1.13**. Since 0.8.7, prefer datamol `Mol` objects over raw `rdkit.Chem.Mol`. Since 0.10.1, fingerprint calculators use RDKit's `rdFingerprintGenerator` API internally. Since 0.11.0, pretrained models load in memory and base models are set to PyTorch evaluation mode automatically.
 
 ## When to Use This Skill
 
@@ -22,19 +30,24 @@ This skill should be used when working with:
 
 ## Installation
 
-```bash
-uv pip install molfeat
+Use a Python 3.9 or 3.10 environment (molfeat does not install on 3.11+ as of 0.11.0):
 
-# With all optional dependencies
-uv pip install "molfeat[all]"
+```bash
+uv pip install "molfeat==0.11.0"
+
+# With all pip-installable optional dependencies
+uv pip install "molfeat[all]==0.11.0"
 ```
 
-**Optional dependencies for specific featurizers:**
-- `molfeat[dgl]` - GNN models (GIN variants)
-- `molfeat[graphormer]` - Graphormer models
-- `molfeat[transformer]` - ChemBERTa, ChemGPT, MolT5
-- `molfeat[fcd]` - FCD descriptors
-- `molfeat[map4]` - MAP4 fingerprints
+**Optional dependency extras (PyPI):**
+- `molfeat[dgl]` — GNN models (GIN variants); upstream recommends `dgl<=2.0` (graphbolt issues in newer DGL)
+- `molfeat[graphormer]` — Graphormer models
+- `molfeat[transformer]` — ChemBERTa, ChemGPT, MolT5
+- `molfeat[fcd]` — FCD descriptors
+- `molfeat[pyg]` — PyTorch Geometric featurizers
+- `molfeat[viz]` — NGLView visualization widgets
+
+**External featurizers:** MAP4 is not bundled in molfeat extras — install from [reymond-group/map4](https://github.com/reymond-group/map4) separately. Some heavy deps (DGL, dgllife, graphormer-pretrained) are easier via conda-forge; see [optional dependencies](https://molfeat-docs.datamol.io/stable/).
 
 ## Core Concepts
 
@@ -138,191 +151,17 @@ features = transformer(smiles_with_errors)
 # Returns None for failed molecules
 ```
 
-## Choosing the Right Featurizer
+## Choosing a Featurizer and Common Workflows
 
-### For Traditional Machine Learning (RF, SVM, XGBoost)
+Featurizer choice by task — traditional ML (RF, SVM, XGBoost), deep learning, similarity
+searching, and pharmacophore-based approaches — plus worked workflows for QSAR model
+building, virtual screening, similarity search, scikit-learn pipeline integration, and
+comparing multiple featurizers, are in
+[references/choosing_a_featurizer.md](references/choosing_a_featurizer.md).
 
-**Start with fingerprints:**
-```python
-# ECFP - Most popular, general-purpose
-FPCalculator("ecfp", radius=3, fpSize=2048)
-
-# MACCS - Fast, good for scaffold hopping
-FPCalculator("maccs")
-
-# MAP4 - Efficient for large-scale screening
-FPCalculator("map4")
-```
-
-**For interpretable models:**
-```python
-# RDKit 2D descriptors (200+ named properties)
-from molfeat.calc import RDKitDescriptors2D
-RDKitDescriptors2D()
-
-# Mordred (1800+ comprehensive descriptors)
-from molfeat.calc import MordredDescriptors
-MordredDescriptors()
-```
-
-**Combine multiple featurizers:**
-```python
-from molfeat.trans import FeatConcat
-
-concat = FeatConcat([
-    FPCalculator("maccs"),      # 167 dimensions
-    FPCalculator("ecfp")         # 2048 dimensions
-])  # Result: 2215-dimensional combined features
-```
-
-### For Deep Learning
-
-**Transformer-based embeddings:**
-```python
-# ChemBERTa - Pre-trained on 77M PubChem compounds
-PretrainedMolTransformer("ChemBERTa-77M-MLM")
-
-# ChemGPT - Autoregressive language model
-PretrainedMolTransformer("ChemGPT-1.2B")
-```
-
-**Graph neural networks:**
-```python
-# GIN models with different pre-training objectives
-PretrainedMolTransformer("gin-supervised-masking")
-PretrainedMolTransformer("gin-supervised-infomax")
-
-# Graphormer for quantum chemistry
-PretrainedMolTransformer("Graphormer-pcqm4mv2")
-```
-
-### For Similarity Searching
-
-```python
-# ECFP - General purpose, most widely used
-FPCalculator("ecfp")
-
-# MACCS - Fast, scaffold-based similarity
-FPCalculator("maccs")
-
-# MAP4 - Efficient for large databases
-FPCalculator("map4")
-
-# USR/USRCAT - 3D shape similarity
-from molfeat.calc import USRDescriptors
-USRDescriptors()
-```
-
-### For Pharmacophore-Based Approaches
-
-```python
-# FCFP - Functional group based
-FPCalculator("fcfp")
-
-# CATS - Pharmacophore pair distributions
-from molfeat.calc import CATSCalculator
-CATSCalculator(mode="2D")
-
-# Gobbi - Explicit pharmacophore features
-FPCalculator("gobbi2D")
-```
-
-## Common Workflows
-
-### Building a QSAR Model
-
-```python
-from molfeat.trans import MoleculeTransformer
-from molfeat.calc import FPCalculator
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.model_selection import cross_val_score
-
-# Featurize molecules
-transformer = MoleculeTransformer(FPCalculator("ecfp"), n_jobs=-1)
-X = transformer(smiles_train)
-
-# Train model
-model = RandomForestRegressor(n_estimators=100)
-scores = cross_val_score(model, X, y_train, cv=5)
-print(f"R² = {scores.mean():.3f}")
-
-# Save configuration for deployment
-transformer.to_state_yaml_file("production_featurizer.yml")
-```
-
-### Virtual Screening Pipeline
-
-```python
-from sklearn.ensemble import RandomForestClassifier
-
-# Train on known actives/inactives
-transformer = MoleculeTransformer(FPCalculator("ecfp"), n_jobs=-1)
-X_train = transformer(train_smiles)
-clf = RandomForestClassifier(n_estimators=500)
-clf.fit(X_train, train_labels)
-
-# Screen large library
-X_screen = transformer(screening_library)  # e.g., 1M compounds
-predictions = clf.predict_proba(X_screen)[:, 1]
-
-# Rank and select top hits
-top_indices = predictions.argsort()[::-1][:1000]
-top_hits = [screening_library[i] for i in top_indices]
-```
-
-### Similarity Search
-
-```python
-from sklearn.metrics.pairwise import cosine_similarity
-
-# Query molecule
-calc = FPCalculator("ecfp")
-query_fp = calc(query_smiles).reshape(1, -1)
-
-# Database fingerprints
-transformer = MoleculeTransformer(calc, n_jobs=-1)
-database_fps = transformer(database_smiles)
-
-# Compute similarity
-similarities = cosine_similarity(query_fp, database_fps)[0]
-top_similar = similarities.argsort()[-10:][::-1]
-```
-
-### Scikit-learn Pipeline Integration
-
-```python
-from sklearn.pipeline import Pipeline
-from sklearn.ensemble import RandomForestClassifier
-
-# Create end-to-end pipeline
-pipeline = Pipeline([
-    ('featurizer', MoleculeTransformer(FPCalculator("ecfp"), n_jobs=-1)),
-    ('classifier', RandomForestClassifier(n_estimators=100))
-])
-
-# Train and predict directly on SMILES
-pipeline.fit(smiles_train, y_train)
-predictions = pipeline.predict(smiles_test)
-```
-
-### Comparing Multiple Featurizers
-
-```python
-featurizers = {
-    'ECFP': FPCalculator("ecfp"),
-    'MACCS': FPCalculator("maccs"),
-    'Descriptors': RDKitDescriptors2D(),
-    'ChemBERTa': PretrainedMolTransformer("ChemBERTa-77M-MLM")
-}
-
-results = {}
-for name, feat in featurizers.items():
-    transformer = MoleculeTransformer(feat, n_jobs=-1)
-    X = transformer(smiles)
-    # Evaluate with your ML model
-    score = evaluate_model(X, y)
-    results[name] = score
-```
+The full featurizer list is in
+[references/available_featurizers.md](references/available_featurizers.md); more examples
+are in [references/examples.md](references/examples.md).
 
 ## Discovering Available Featurizers
 
@@ -370,6 +209,8 @@ transformer = CustomTransformer(FPCalculator("ecfp"), n_jobs=-1)
 ### Batch Processing Large Datasets
 
 ```python
+import numpy as np
+
 def featurize_in_chunks(smiles_list, transformer, chunk_size=10000):
     """Process large datasets in chunks to manage memory"""
     all_features = []
@@ -382,19 +223,20 @@ def featurize_in_chunks(smiles_list, transformer, chunk_size=10000):
 
 ### Caching Expensive Embeddings
 
-```python
-import pickle
+Prefer molfeat's built-in pretrained-model cache when possible. For custom embedding caches, use NumPy arrays instead of pickle (pickle can execute arbitrary code when loading untrusted files):
 
-cache_file = "embeddings_cache.pkl"
+```python
+import numpy as np
+from pathlib import Path
+
+cache_file = Path("embeddings_cache.npz")  # fixed path under your project
 transformer = PretrainedMolTransformer("ChemBERTa-77M-MLM", n_jobs=-1)
 
-try:
-    with open(cache_file, "rb") as f:
-        embeddings = pickle.load(f)
-except FileNotFoundError:
+if cache_file.exists():
+    embeddings = np.load(cache_file)["embeddings"]
+else:
     embeddings = transformer(smiles_list)
-    with open(cache_file, "wb") as f:
-        pickle.dump(embeddings, f)
+    np.savez(cache_file, embeddings=embeddings)
 ```
 
 ## Performance Tips
@@ -483,10 +325,11 @@ transformer = MoleculeTransformer(
 Process in chunks or use streaming approaches for datasets > 100K molecules.
 
 ### Pretrained Model Dependencies
-Some models require additional packages. Install specific extras:
+Some models require additional packages. Install specific extras (pin version for reproducibility):
 ```bash
-uv pip install "molfeat[transformer]"  # For ChemBERTa/ChemGPT
-uv pip install "molfeat[dgl]"          # For GIN models
+uv pip install "molfeat[transformer]==0.11.0"  # For ChemBERTa/ChemGPT
+uv pip install "molfeat[dgl]==0.11.0"          # For GIN models
+uv pip install "molfeat[graphormer]==0.11.0"   # For Graphormer
 ```
 
 ### Reproducibility

@@ -1,4 +1,4 @@
-# Reference: ggplot2 3.5+ | Verify API if version differs
+# Reference: coloc 5.2.3+, susieR 0.12.35+ | Verify API if version differs
 ## SuSiE-coloc for multiple causal variants
 ##
 ## When a locus has multiple independent signals, standard coloc.abf
@@ -40,6 +40,9 @@ eqtl_se <- rep(0.04, n_snps)
 
 snp_ids <- paste0('rs', 1:n_snps)
 
+# coloc::runsusie matches the `snp` vector to dimnames(LD); unnamed LD errors out.
+dimnames(ld_matrix) <- list(snp_ids, snp_ids)
+
 # --- Format for SuSiE ---
 gwas_data <- list(
   beta = gwas_beta, varbeta = gwas_se^2,
@@ -59,8 +62,10 @@ eqtl_data <- list(
 susie_gwas <- runsusie(gwas_data, L = 10)
 susie_eqtl <- runsusie(eqtl_data, L = 10)
 
-cat('GWAS credible sets found:', length(summary(susie_gwas)$cs), '\n')
-cat('eQTL credible sets found:', length(summary(susie_eqtl)$cs), '\n')
+n_gwas_cs <- if (is.null(summary(susie_gwas)$cs)) 0 else nrow(summary(susie_gwas)$cs)
+n_eqtl_cs <- if (is.null(summary(susie_eqtl)$cs)) 0 else nrow(summary(susie_eqtl)$cs)
+cat('GWAS credible sets found:', n_gwas_cs, '\n')
+cat('eQTL credible sets found:', n_eqtl_cs, '\n')
 
 # --- Run SuSiE-coloc ---
 result <- coloc.susie(susie_gwas, susie_eqtl)

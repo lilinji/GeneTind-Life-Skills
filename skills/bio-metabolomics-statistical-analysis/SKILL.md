@@ -1,15 +1,16 @@
 ---
 name: bio-metabolomics-statistical-analysis
-description: Statistical analysis for metabolomics data. Covers univariate testing, multivariate methods (PCA, PLS-DA), and biomarker discovery. Use when identifying differentially abundant metabolites or building classification models.
-tool_type: r
-primary_tool: mixOmics
+description: Decision-grade statistical analysis for metabolomics intensity tables. Covers transformation and scaling (Pareto vs unit-variance as a hidden hypothesis), unsupervised structure (PCA/HCA for QC), permutation-validated PLS-DA/OPLS-DA (R2 vs Q2, double CV, VIP as heuristic), univariate testing (Welch/Mann-Whitney/ANOVA/LMM with covariate adjustment), and dependence-aware multiple testing. Use when testing which metabolites differ, building or validating a discriminant model, choosing a scaling, or correcting many correlated tests. For sample-wise normalization/drift correction see metabolomics/normalization-qc; for ML classifiers and selection-inside-CV leakage see machine-learning/biomarker-discovery and machine-learning/model-validation; for pathway interpretation see metabolomics/pathway-mapping; for design/power/multiplicity regime see experimental-design/multiple-testing.
+tool_type: mixed
+primary_tool: ropls
 ---
 
 ## Version Compatibility
 
-Reference examples tested with: R stats (base), ggplot2 3.5+
+Reference examples tested with: ropls 1.34+, scipy 1.12+, statsmodels 0.14+, numpy 1.26+, pandas 2.1+, matplotlib 3.8+
 
 Before using code patterns, verify installed versions match. If versions differ:
+- Python: `pip show <package>` then `help(module.function)` to check signatures
 - R: `packageVersion('<pkg>')` then `?function_name` to verify parameters
 
 If code throws ImportError, AttributeError, or TypeError, introspect the installed
@@ -17,260 +18,208 @@ package and adapt the example to match the actual API rather than retrying.
 
 # Metabolomics Statistical Analysis
 
-## Univariate Analysis
+**"Tell me which metabolites separate my groups"** -> run an honest univariate test with dependence-aware FDR AND a permutation-validated multivariate model, then reconcile the two.
+- R: `ropls::opls()` (PCA/PLS-DA/OPLS-DA + permutation), `wilcox.test()`/`lm()`/`lme4::lmer()`, `p.adjust(method='BH')`
+- Python: `scipy.stats.ttest_ind(equal_var=False)`/`mannwhitneyu`, `statsmodels` `multipletests(method='fdr_bh')`, `sklearn.cross_decomposition.PLSRegression` + `permutation_test_score`
 
-**Goal:** Identify differentially abundant metabolites between experimental groups using feature-wise statistical tests.
+## The Single Most Important Modern Insight -- A Score Plot Is a Hypothesis, Not a Result
 
-**Approach:** Apply t-tests to each feature independently, then correct for multiple testing with Benjamini-Hochberg FDR.
+In metabolomics the regime is p >> n (hundreds-to-thousands of features, tens of samples) with strongly correlated features. In that regime any binary labelling of n points in >= n-1 dimensions is linearly separable with probability 1, so PLS-DA and OPLS-DA produce a clean two-cluster score plot even for randomly assigned labels. A beautiful score plot is the generic output of the algorithm and carries essentially zero information. Only a cross-validated Q2 benchmarked against a permutation null distinguishes signal from geometry (Westerhuis 2008; Ruiz-Perez 2020). Three corollaries reorganize the whole skill: (1) R2 is no evidence (it can be driven to 1 by adding components); only permutation-validated Q2 licenses a claim. (2) Scaling is a hidden hypothesis -- variance-driven methods weight a feature by the variance it is allowed to contribute, so Pareto vs unit-variance hands back a different VIP list and a different biological story (van den Berg 2006). (3) Features are not independent (pathways, adducts, isotopologues), so naive BH-independence is violated and one real signal lights up its whole correlated cluster.
 
-**"Find the differentially abundant metabolites between my groups"** → Apply univariate and multivariate statistical methods to identify metabolites with significant abundance differences.
+## Transformation and Scaling -- the Decision That Changes Conclusions
 
-```r
-library(tidyverse)
+Transformation (nonlinear, per value: corrects heteroscedastic multiplicative MS noise and skew) and scaling (linear, per feature: sets relative weight) are distinct. Mean-centering is the universal first step. Choosing not to scale is the strongest prior of all -- it lets the most abundant metabolite drive PC1.
 
-# Load normalized data
-data <- read.csv('normalized_data.csv', row.names = 1)
-groups <- factor(read.csv('sample_info.csv')$group)
+| Method | Per feature j | Effect | Use when |
+|--------|---------------|--------|----------|
+| Centering | subtract mean | offsets removed, variance unchanged | always (prerequisite for all below) |
+| Auto / unit-variance / "standard" | center, / SD_j | every metabolite equal weight | a priori all metabolites equally important; classic default -- but inflates near-LOD noise |
+| Pareto | center, / sqrt(SD_j) | between raw and UV | de facto metabolomics/NMR/OPLS-DA default; curbs dominance with less noise inflation than UV |
+| Range | center, / (max-min) | abundance dependence removed | clean data, few outliers (outlier-sensitive) |
+| Vast | UV x (mean/SD) | up-weights low-CV stable features | focus on robust/reproducible features with prior class info |
+| Level | center, / mean_j | relative (% change) | response as relative change (mean noisy at low abundance) |
+| Log / log10 | log(x) | multiplicative -> additive | concentrations spanning orders of magnitude (undefined at 0) |
+| glog | linear near 0, log for large x | variance-stabilizing | data with zeros / near-LOD values; preferred over plain log (needs transition param) |
+| Power (sqrt, cube-root) | x^(1/2) | mild stabilization | mild skew with zeros present |
 
-# T-test for each feature
-ttest_results <- apply(data, 2, function(x) {
-    test <- t.test(x ~ groups)
-    c(pvalue = test$p.value,
-      fc = mean(x[groups == levels(groups)[2]]) - mean(x[groups == levels(groups)[1]]))
-})
-ttest_results <- as.data.frame(t(ttest_results))
-ttest_results$fdr <- p.adjust(ttest_results$pvalue, method = 'BH')
+van den Berg 2006: on real data autoscale and range recovered biologically meaningful loadings; Pareto is the pragmatic middle. Decision rule: transform first (if heteroscedastic -- usually yes for MS), then center, then scale; run at least Pareto AND UV, and if the top-VIP list or conclusion flips, the result is scaling-fragile and must be tempered.
 
-# Significant features
-sig_features <- ttest_results[ttest_results$fdr < 0.05, ]
-cat('Significant features (FDR<0.05):', nrow(sig_features), '\n')
-```
+## Decision Tree by Scenario
 
-## Fold Change Calculation
+| Goal / situation | Do | Why |
+|------------------|----|----|
+| First look, QC, batch/outlier check | PCA on scaled data; color scores by batch/injection order; Hotelling T2 ellipse | Unsupervised -> cannot overfit the grouping; pooled-QC samples must cluster tightly in the center, else analytical variance dominates |
+| Which single metabolites differ (2 groups) | Welch t-test (post-transform) or Mann-Whitney; BH FDR; report fold change + CI | Interpretable per-feature effect; FDR-controlled; effect size mandatory in p>>n |
+| 2 groups, paired/pre-post | Paired t-test or Wilcoxon signed-rank | Discards within-subject pairing if analyzed unpaired -> underpowered |
+| >2 groups | One-way ANOVA (+Tukey) or Kruskal-Wallis (+Dunn) | Match normality assumption |
+| Longitudinal / repeated measures | Linear mixed model (random intercept/slope per subject) | Handles unbalanced timepoints, missingness, within-subject correlation |
+| Covariate adjustment (age/sex/BMI/batch) | Per-feature linear model `y ~ group + covars` | Human metabolome is dominated by age/sex/BMI -- unadjusted, they masquerade as case/control signal (Thevenot 2015) |
+| A discriminant / predictive model | PLS-DA (`orthoI=0`) or OPLS-DA (`predI=1, orthoI=NA`) + permutation + double CV | Supervised; demands full validation (see checklist) |
+| Built-in feature selection | sparse PLS-DA `splsda()` (mixOmics) with `tune.splsda` | Selection must be inside CV -> hand off to machine-learning/biomarker-discovery |
+| Rank discriminant features | VIP from a permutation-validated model only; corroborate with univariate FDR | VIP > 1 is a heuristic, not a test (see failure modes) |
+| Confirm a biomarker | Independent validation cohort | Internal CV does not correct overfitting/forking-paths; discovery performance overestimates external |
 
-**Goal:** Quantify the magnitude and direction of abundance changes between groups.
+## Scaling + PCA
 
-**Approach:** Compute group means for each feature and calculate log2 fold change as the ratio of group means.
+**Goal:** Get the honest unsupervised first look that cannot chase the labels, with QC as the primary data-quality readout.
 
-```r
-# Calculate fold change between groups
-calculate_fc <- function(data, groups) {
-    group_means <- aggregate(data, by = list(groups), FUN = mean, na.rm = TRUE)
-    rownames(group_means) <- group_means$Group.1
-    group_means <- group_means[, -1]
-
-    fc <- as.numeric(group_means[2, ]) / as.numeric(group_means[1, ])
-    log2fc <- log2(fc)
-
-    return(data.frame(feature = colnames(data), fold_change = fc, log2fc = log2fc))
-}
-
-fc_results <- calculate_fc(data, groups)
-```
-
-## Volcano Plot
-
-**Goal:** Visualize both statistical significance and effect size for all features in a single plot.
-
-**Approach:** Plot log2 fold change (x-axis) vs -log10 p-value (y-axis), highlighting features passing both thresholds.
-
-```r
-library(ggplot2)
-
-# Combine statistics
-results <- merge(ttest_results, fc_results, by.x = 'row.names', by.y = 'feature')
-results$significant <- results$fdr < 0.05 & abs(results$log2fc) > 1
-
-# Plot
-ggplot(results, aes(x = log2fc, y = -log10(pvalue), color = significant)) +
-    geom_point(alpha = 0.6) +
-    scale_color_manual(values = c('gray', 'red')) +
-    geom_hline(yintercept = -log10(0.05), linetype = 'dashed') +
-    geom_vline(xintercept = c(-1, 1), linetype = 'dashed') +
-    labs(x = 'Log2 Fold Change', y = '-log10(p-value)', title = 'Metabolomics Volcano Plot') +
-    theme_bw()
-
-ggsave('volcano_plot.png', width = 8, height = 6)
-```
-
-## PCA
-
-**Goal:** Explore overall sample variation and detect outliers or batch effects in an unsupervised manner.
-
-**Approach:** Perform PCA on the feature matrix and plot the first two principal components colored by experimental group.
-
-```r
-library(pcaMethods)
-
-# PCA
-pca_result <- pca(data, nPcs = 5, method = 'ppca')
-
-# Scores plot
-scores <- as.data.frame(scores(pca_result))
-scores$group <- groups
-
-ggplot(scores, aes(x = PC1, y = PC2, color = group)) +
-    geom_point(size = 3) +
-    stat_ellipse(level = 0.95) +
-    labs(x = paste0('PC1 (', round(pca_result@R2[1] * 100, 1), '%)'),
-         y = paste0('PC2 (', round(pca_result@R2[2] * 100, 1), '%)')) +
-    theme_bw()
-
-ggsave('pca_plot.png', width = 8, height = 6)
-
-# Loadings
-loadings <- as.data.frame(loadings(pca_result))
-top_pc1 <- loadings[order(abs(loadings$PC1), decreasing = TRUE)[1:20], ]
-```
-
-## PLS-DA
-
-**Goal:** Build a supervised classification model that maximizes separation between experimental groups.
-
-**Approach:** Fit a PLS-DA model with cross-validation to determine optimal components, then extract VIP scores to rank discriminatory features.
-
-```r
-library(mixOmics)
-
-# PLS-DA
-plsda_result <- plsda(as.matrix(data), groups, ncomp = 3)
-
-# Cross-validation
-perf_plsda <- perf(plsda_result, validation = 'Mfold', folds = 5, nrepeat = 50)
-plot(perf_plsda, col = color.mixo(5:7))
-
-# Optimal components
-ncomp_opt <- perf_plsda$choice.ncomp['BER', 'centroids.dist']
-cat('Optimal components:', ncomp_opt, '\n')
-
-# Final model
-final_plsda <- plsda(as.matrix(data), groups, ncomp = ncomp_opt)
-
-# Plot
-plotIndiv(final_plsda, group = groups, ellipse = TRUE, legend = TRUE)
-
-# VIP scores
-vip <- vip(final_plsda)
-top_vip <- sort(vip[, ncomp_opt], decreasing = TRUE)[1:20]
-print(top_vip)
-```
-
-## sPLS-DA (Sparse)
-
-**Goal:** Perform feature selection simultaneously with classification to identify a minimal discriminatory feature set.
-
-**Approach:** Tune the number of features to retain per component via cross-validation, then fit a sparse PLS-DA model.
-
-```r
-# Tune number of features to select
-tune_splsda <- tune.splsda(as.matrix(data), groups, ncomp = 3,
-                            validation = 'Mfold', folds = 5, nrepeat = 50,
-                            test.keepX = c(5, 10, 20, 50, 100))
-
-optimal_keepX <- tune_splsda$choice.keepX
-
-# Final sparse model
-splsda_result <- splsda(as.matrix(data), groups, ncomp = ncomp_opt, keepX = optimal_keepX)
-
-# Selected features
-selected_features <- selectVar(splsda_result, comp = 1)$name
-cat('Selected features (comp 1):', length(selected_features), '\n')
-```
-
-## OPLS-DA (Orthogonal PLS-DA)
-
-**Goal:** Separate group-predictive variation from orthogonal (within-group) variation for cleaner class separation.
-
-**Approach:** Fit an OPLS-DA model using ropls, then use the S-plot to identify features with high predictive weight and correlation.
+**Approach:** Transform if heteroscedastic, then PCA with an explicit scaling; inspect QC clustering, batch coloring, and Hotelling T2.
 
 ```r
 library(ropls)
-
-# OPLS-DA
-oplsda <- opls(data, groups, predI = 1, orthoI = NA)
-
-# Summary
-print(oplsda)
-
-# Scores plot
-plot(oplsda, typeVc = 'x-score')
-
-# S-plot (loadings vs correlation)
-plot(oplsda, typeVc = 'x-loading')
-
-# VIP
-vip_scores <- getVipVn(oplsda)
-top_vip <- sort(vip_scores, decreasing = TRUE)[1:20]
+# scaleC default is "standard" (unit-variance/autoscale), NOT Pareto -- set explicitly
+pca <- opls(t(feature_matrix), scaleC = 'pareto', fig.pdfC = 'none', info.txtC = 'none')
+scores <- getScoreMN(pca)               # samples x components
+getSummaryDF(pca)                       # R2X(cum) per component
+# Tight pooled-QC clustering in the center = trustworthy run; QC scatter = analytical variance dominates
 ```
 
-## Random Forest
+## Permutation-Validated PLS-DA / OPLS-DA
 
-**Goal:** Rank features by importance using a non-linear ensemble classifier.
+**Goal:** Decide whether group separation is real, not a geometry artifact, before reading any VIP or S-plot.
 
-**Approach:** Train a Random Forest on the feature matrix, then extract MeanDecreaseAccuracy to identify the most discriminatory features.
+**Approach:** Fit with an explicit scaling, raise `permI` far above the default of 20, and read `pQ2`/`pR2Y` -- a model whose true Q2 sits inside the permutation cloud is indistinguishable from chance.
 
 ```r
-library(randomForest)
-
-# Random Forest classification
-rf_model <- randomForest(x = data, y = groups, importance = TRUE, ntree = 500)
-
-# Importance
-importance <- importance(rf_model)
-top_features <- rownames(importance)[order(importance[, 'MeanDecreaseAccuracy'], decreasing = TRUE)[1:20]]
-
-# Plot importance
-varImpPlot(rf_model, n.var = 20)
+library(ropls)
+group <- factor(sample_info$group)
+# OPLS-DA: 1 predictive + auto orthogonal; permI default 20 is too few for a reliable pQ2 -> >=1000
+oplsda <- opls(t(feature_matrix), group, predI = 1, orthoI = NA,
+               scaleC = 'pareto', permI = 1000, crossvalI = 7,
+               fig.pdfC = 'none', info.txtC = 'none')
+summ <- getSummaryDF(oplsda)            # R2X(cum), R2Y(cum), Q2(cum), pre, ort, pR2Y, pQ2
+vip_pred <- getVipVn(oplsda)            # predictive VIP (Galindo-Prieto 2014); orthoL=TRUE for orthogonal
+# Claim is licensed only if Q2 high AND pQ2 small. R2Y alone proves nothing.
 ```
 
-## ROC Analysis
+PLS-DA is `orthoI = 0`. OPLS-DA has identical predictive power to PLS-DA -- it is a coordinate rotation, not a better model; the orthogonal block often encodes a confounder (inspect what correlates with it). DQ2 (Westerhuis 2008b) is the discriminant-appropriate figure of merit when Q2 penalizes correct-side over-predictions.
 
-**Goal:** Evaluate the diagnostic performance of candidate biomarker metabolites.
+## PLS-DA / OPLS-DA Validation Checklist
 
-**Approach:** Generate ROC curves and compute AUC for individual features using pROC.
+1. Report the transformation + scaling used (it changes the loadings, VIPs, and story).
+2. Report R2X, R2Y, Q2 and the number of predictive + orthogonal components.
+3. Choose the number of components inside CV, not by eye on the training fit.
+4. Permutation test (>= 1000) of the full pipeline -> permutation p for Q2 (and R2Y). Permute every step that touched the labels.
+5. For honest generalization error use double (cross-model) CV or an untouched test set; single CV that also tuned the model is optimistic.
+6. Independent validation cohort for any biomarker claim.
+7. Read VIP / S-plot only from a validated model; corroborate with univariate FDR + effect size; report ranking stability across resamples.
+8. Put a PCA score plot beside the PLS-DA one -- separation only under supervision is the artifact signature.
 
-```r
-library(pROC)
+## Univariate Testing + Correct FDR
 
-# ROC for top biomarker
-top_feature <- 'feature_123'  # Replace with actual feature name
-roc_result <- roc(groups, data[, top_feature])
+**Goal:** Produce an interpretable, FDR-controlled per-metabolite answer with effect sizes.
 
-# Plot
-plot(roc_result, main = paste('AUC =', round(auc(roc_result), 3)))
+**Approach:** Match the test to the design, compute log2 fold change as a difference of group means on transformed data, then apply BH explicitly (defaults are not BH in either language).
 
-# Multiple features
-biomarkers <- c('feature_1', 'feature_2', 'feature_3')
-for (feat in biomarkers) {
-    roc_i <- roc(groups, data[, feat])
-    cat(feat, ': AUC =', round(auc(roc_i), 3), '\n')
-}
+```python
+import numpy as np
+import pandas as pd
+from scipy.stats import ttest_ind
+from statsmodels.stats.multitest import multipletests
+
+logged = np.log2(intensities.replace(0, np.nan))   # transform before testing
+pvals, lfc = [], []
+for feat in logged.index:
+    a = logged.loc[feat, case].dropna().values
+    b = logged.loc[feat, ctrl].dropna().values
+    if len(a) >= 3 and len(b) >= 3:
+        pvals.append(ttest_ind(a, b, equal_var=False)[1])   # Welch: scipy defaults to Student
+        lfc.append(a.mean() - b.mean())                     # geometric-mean ratio on log scale
+    else:
+        pvals.append(np.nan); lfc.append(np.nan)
+res = pd.DataFrame({'feature': logged.index, 'log2fc': lfc, 'pval': pvals}).dropna(subset=['pval'])
+# statsmodels default is 'hs' (Holm-Sidak); R p.adjust default is 'holm' -- ALWAYS pass BH explicitly
+res['padj'] = multipletests(res['pval'], method='fdr_bh')[1]
 ```
 
-## Heatmap
+BH controls FDR under independence and PRDS; positively-correlated metabolomics features roughly satisfy PRDS, so BH is valid but conservative -- but closure-induced negative correlations (after total-area/PQN normalization) fall outside the clean case, where a permutation FDR sidesteps the dependence assumptions. The effective number of independent tests is far below the feature count (one compound = many adducts/isotopologues/fragments); use an effective-number-of-tests correction (Peluso 2021) rather than Bonferroni-on-features, and collapse features to compounds before counting "how many metabolites changed."
 
-**Goal:** Visualize abundance patterns of top differential features across all samples.
+## Volcano Plot
 
-**Approach:** Select top significant features, create an annotated heatmap with hierarchical clustering using pheatmap.
+**Goal:** Show significance and magnitude together for all features.
 
-```r
-library(pheatmap)
+**Approach:** Plot log2 fold change vs -log10(p), with the FDR cutoff annotated (raw p on the axis is fine only if the FDR line is drawn).
 
-# Top differential features
-top_features <- rownames(sig_features)[1:50]
-data_top <- data[, top_features]
-
-# Annotation
-annotation_row <- data.frame(Group = groups)
-rownames(annotation_row) <- rownames(data)
-
-pheatmap(t(data_top), annotation_col = annotation_row,
-         scale = 'row', clustering_method = 'ward.D2',
-         filename = 'heatmap.png', width = 10, height = 12)
+```python
+import matplotlib.pyplot as plt
+hit = (res['padj'] < 0.05) & (res['log2fc'].abs() > 1)   # 2-fold + FDR 5%
+plt.scatter(res['log2fc'], -np.log10(res['pval']), c=np.where(hit, 'firebrick', 'gray'), s=12, alpha=0.6)
+plt.axhline(-np.log10(0.05), ls='--'); plt.axvline(1, ls='--'); plt.axvline(-1, ls='--')
+plt.xlabel('log2 fold change'); plt.ylabel('-log10(p)')
 ```
+
+## Per-Method Failure Modes
+
+### Noise separation (the cardinal sin)
+- **Trigger:** Reporting a PLS-DA/OPLS-DA score plot as evidence of a group difference.
+- **Mechanism:** In p>>n any labelling is linearly separable; the algorithm always finds a covariance-maximizing direction, even for random labels.
+- **Symptom:** Clean two-cluster score plot, high R2Y, but Q2 low/negative or inside the permutation cloud; PCA shows no separation.
+- **Fix:** Permutation test (>=1000) of the full pipeline; require small pQ2; put the PCA plot beside it.
+
+### VIP misuse
+- **Trigger:** Selecting biomarkers by VIP > 1 from a single model fit.
+- **Mechanism:** VIPs are normalized so the mean squared VIP = 1 -- roughly half the features exceed 1 by construction; there is no null, no p-value, and the ranking is unstable under resampling in p>>n.
+- **Symptom:** Top-20 VIP list reshuffles when the model is re-bootstrapped; VIP-only hits fail to replicate.
+- **Fix:** Use VIP only from a permutation-validated model; require univariate FDR + effect-size concordance and resampling stability; use the OPLS-specific VIP so a high orthogonal-block VIP (the confounder) is not credited to disease.
+
+### Naive FDR under correlation
+- **Trigger:** BH or Bonferroni applied as if the features were independent.
+- **Mechanism:** Pathway co-regulation plus adducts/isotopologues/fragments make features strongly correlated; one signal lights up its whole cluster, and closure (after sample-wise normalization) injects negative correlations.
+- **Symptom:** A "200 significant metabolites" list that encodes a handful of independent signals; over-conservative threshold from Bonferroni-on-features.
+- **Fix:** Effective-number-of-tests or permutation FDR (Peluso 2021); collapse features to compounds before counting hits; report independent-signal counts.
+
+### Log with zeros / detection-rate confound
+- **Trigger:** Half-min (or zero) imputation followed by log, especially when detection rate differs between groups.
+- **Mechanism:** "Missing" is left-censored (MNAR); a constant imputed at the LOD then logged spikes the censored region, and a detection-rate difference masquerades as a concentration difference.
+- **Symptom:** Fake bimodality; a low-abundance "hit" that is really a difference in how often the metabolite was detected.
+- **Fix:** Report per-group detection rates with any low-abundance hit; prefer glog or a left-censored imputer (QRILC/GSimp) over impute-constant-then-log when detection differs (see metabolomics/normalization-qc).
+
+## Quantitative Thresholds
+
+| Threshold | Source | Rationale |
+|-----------|--------|-----------|
+| Q2 > 0.5 "good" | Triba 2015 (heuristic) | Predictive ability rule-of-thumb; not a hard cutoff -- many published models report Q2 < 0.5; report the value, not a verdict |
+| permI >= 1000 | Szymanska 2012 | Q2/DQ2 null distributions are skewed; the ropls default of 20 estimates only the granularity of the grid, not a usable pQ2 |
+| pQ2 < 0.05 | Westerhuis 2008 | Fraction of permuted models with Q2 >= true Q2; the actual evidence the separation is real |
+| crossvalI = 7 | ropls default | 7-fold CV; for very small n LOO is common but optimistic |
+| VIP > 1 | Galindo-Prieto 2014 | Above-average contributor; a ranking heuristic with no error control -- never a standalone selector |
+| BH FDR < 0.05 | Benjamini-Hochberg | Expected false-positive proportion among rejections; the metabolomics discovery default |
+| \|log2FC\| > 1 | convention | 2-fold; effect-size gate orthogonal to the p-value, mandatory in p>>n |
+
+## Common Errors
+
+| Error / symptom | Cause | Solution |
+|-----------------|-------|----------|
+| Model "significant" yet noise | `permI = 20` (ropls default) | Set `permI >= 1000`; read `pQ2`/`pR2Y` from `getSummaryDF` |
+| Wrong scaling shipped silently | `scaleC` default is `"standard"` (UV), not Pareto | Set `scaleC = 'pareto'` (or the intended scaling) explicitly; report it |
+| PLS-DA vs OPLS-DA "function not found" | type is set by `orthoI`, not a separate function | `orthoI = 0` -> PLS; `orthoI = NA` -> OPLS; `predI = 1` for 2-class |
+| FDR is actually Holm | R `p.adjust` default is `'holm'` (FWER) | Pass `method = 'BH'` |
+| FDR is actually Holm-Sidak | statsmodels `multipletests` default is `'hs'` | Pass `method = 'fdr_bh'` |
+| Student instead of Welch | scipy `ttest_ind` default `equal_var=True` | Set `equal_var=False` (group variances differ, esp. near LOD) |
+| Reversed/unstable fold change | `log2(mean_ratio)` uses arithmetic means | Difference of log-means (geometric-mean ratio), consistent with limma/DESeq2 |
+| Optimistic CV error | feature selection done before CV | Re-fit selection inside every fold; see machine-learning/model-validation |
+| getVipVn gives orthogonal importance | `orthoL = TRUE` returns orthogonal VIP | Use default (predictive VIP) for discriminant ranking |
+
+## References
+
+- van den Berg RA, Hoefsloot HCJ, Westerhuis JA, Smilde AK, van der Werf MJ. 2006. Centering, scaling, and transformations: improving the biological information content of metabolomics data. *BMC Genomics* 7:142.
+- Westerhuis JA, Hoefsloot HCJ, Smit S, Vis DJ, Smilde AK, et al. 2008. Assessment of PLSDA cross validation. *Metabolomics* 4:81-89.
+- Westerhuis JA, van Velzen EJJ, Hoefsloot HCJ, Smilde AK. 2008. Discriminant Q2 (DQ2) for improved discrimination in PLSDA models. *Metabolomics* 4:293-296.
+- Saccenti E, Hoefsloot HCJ, Smilde AK, Westerhuis JA, Hendriks MMWB. 2014. Reflections on univariate and multivariate analysis of metabolomics data. *Metabolomics* 10:361-374.
+- Broadhurst DI, Kell DB. 2006. Statistical strategies for avoiding false discoveries in metabolomics and related experiments. *Metabolomics* 2:171-196.
+- Thevenot EA, Roux A, Xu Y, Ezan E, Junot C. 2015. Analysis of the human adult urinary metabolome variations with age, body mass index, and gender by implementing a comprehensive workflow for univariate and OPLS statistical analyses. *J Proteome Res* 14:3322-3335.
+- Triba MN, Le Moyec L, Amathieu R, Goossens C, Bouchemal N, et al. 2015. PLS/OPLS models in metabolomics: the impact of permutation of dataset rows on the K-fold cross-validation quality parameters. *Mol BioSyst* 11:13-19.
+- Szymanska E, Saccenti E, Smilde AK, Westerhuis JA. 2012. Double-check: validation of diagnostic statistics for PLS-DA models in metabolomics studies. *Metabolomics* 8(Suppl 1):3-16.
+- Galindo-Prieto B, Eriksson L, Trygg J. 2014. Variable influence on projection (VIP) for orthogonal projections to latent structures (OPLS). *J Chemometr* 28:623-632.
+- Ruiz-Perez D, Guan H, Madhivanan P, Mathee K, Narasimhan G. 2020. So you think you can PLS-DA? *BMC Bioinformatics* 21(Suppl 1):2.
+- Peluso A, Glen R, Ebbels TMD. 2021. Multiple-testing correction in metabolome-wide association studies. *BMC Bioinformatics* 22:67.
+- Storey JD, Tibshirani R. 2003. Statistical significance for genomewide studies. *Proc Natl Acad Sci USA* 100:9440-9445.
 
 ## Related Skills
 
-- normalization-qc - Data preparation
-- pathway-mapping - Functional interpretation
-- multi-omics-integration/mixomics-analysis - Advanced multivariate methods
+- metabolomics/normalization-qc - Sample-wise normalization, drift/batch correction, missing-value imputation upstream of testing
+- metabolomics/pathway-mapping - Functional interpretation of differential metabolites
+- machine-learning/biomarker-discovery - Feature selection inside CV, stability, minimal-optimal vs all-relevant
+- machine-learning/model-validation - Leakage taxonomy, nested CV, calibration vs discrimination
+- experimental-design/multiple-testing - FDR vs FWER regime, discovery vs confirmatory
+- data-visualization/volcano-and-ma-plots - Volcano plot recipes

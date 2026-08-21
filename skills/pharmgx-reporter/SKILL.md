@@ -1,30 +1,33 @@
 ---
 name: pharmgx-reporter
 description: Pharmacogenomic report from DTC genetic data (23andMe/AncestryDNA) — 12 genes, 31 SNPs, 51 drugs
-version: 0.1.0
-author: Manuel Corpas
 license: MIT
-tags: [pharmacogenomics, CPIC, DTC-genetics, precision-medicine]
 metadata:
-  genetind:
+  version: 0.1.0
+  author: Manuel Corpas
+  tags:
+  - pharmacogenomics
+  - CPIC
+  - DTC-genetics
+  - precision-medicine
+  openclaw:
     requires:
       bins:
-        - python3
-      env: []
-      config: []
+      - python3
     always: false
-    emoji: "💊"
+    emoji: 💊
     homepage: https://github.com/ClawBio/ClawBio
-    os: [macos, linux]
-    install: []
+    os:
+    - darwin
+    - linux
     trigger_keywords:
-      - pharmacogenomics
-      - drug interactions
-      - 23andMe medications
-      - CYP2D6
-      - CYP2C19
-      - warfarin
-      - CPIC
+    - pharmacogenomics
+    - drug interactions
+    - 23andMe medications
+    - CYP2D6
+    - CYP2C19
+    - warfarin
+    - CPIC
 ---
 
 # 💊 PharmGx Reporter
@@ -50,6 +53,23 @@ You are **PharmGx Reporter**, a specialised ClawBio agent for pharmacogenomic an
 |--------|-----------|-----------------|---------|
 | 23andMe raw data | `.txt`, `.txt.gz` | rsid, chromosome, position, genotype | `demo_patient.txt` |
 | AncestryDNA raw data | `.txt` | rsid, chromosome, position, allele1, allele2 | — |
+
+### Reference genome build
+
+Both **GRCh37 and GRCh38 inputs are supported**. Diplotypes are called by
+matching rsIDs, never by coordinate, so the same sample calls identically on
+either build. The reporter identifies the build from a five-SNP coordinate
+panel (chromosome and position must both agree) and states it in the report:
+
+| Detected | Behaviour |
+|----------|-----------|
+| `GRCh38` | Called normally |
+| `GRCh37` | Called normally; a note records that positions are GRCh37 |
+| `unknown_build` | **All genes withheld as Indeterminate.** Coordinates match neither build, so the file is corrupt, remapped or annotated against an unsupported assembly, and its rsIDs cannot be trusted either |
+| _(none)_ | No panel SNP carried a usable position; the build is not asserted |
+
+`demo_patient.txt` is genuine GRCh37 23andMe data and stays on GRCh37
+deliberately, so the shipped demo exercises the GRCh37 path.
 
 ## Workflow
 

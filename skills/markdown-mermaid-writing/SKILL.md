@@ -4,16 +4,11 @@ description: Comprehensive markdown and Mermaid diagram writing skill. Use when 
 allowed-tools: Read Write Edit Bash
 license: Apache-2.0
 metadata:
+  version: "1.1"
   skill-author: Clayton Young / Superior Byte Works, LLC (@borealBytes)
   skill-source: https://github.com/SuperiorByteWorks-LLC/agent-project
-  skill-version: "1.0.0"
-  skill-contributors:
-    - name: Clayton Young
-      org: Superior Byte Works, LLC / @borealBytes
-      role: Author and originator
-    - name: K-Dense Team
-      org: K-Dense Inc.
-      role: Integration target and community feedback
+  skill-version: 1.0.0
+  skill-contributors: Clayton Young (Superior Byte Works, LLC / @borealBytes; Author and originator); K-Dense Team (K-Dense Inc.; Integration target and community feedback)
 ---
 
 # Markdown and Mermaid Writing
@@ -318,7 +313,7 @@ All style guides, diagram type guides, and document templates in this skill are 
 - **Author**: Clayton Young / Superior Byte Works, LLC (@borealBytes)
 - **License**: Apache-2.0
 
-This skill (as part of claude-scientific-skills) is distributed under the MIT License. The included Apache-2.0 content is compatible for downstream use with attribution retained, as preserved in the file headers throughout this skill.
+This skill (as part of scientific-agent-skills) is distributed under the MIT License. The included Apache-2.0 content is compatible for downstream use with attribution retained, as preserved in the file headers throughout this skill.
 
 ---
 

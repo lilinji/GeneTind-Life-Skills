@@ -1,38 +1,59 @@
-<!--
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
--->
-
 ---
 name: bio-alignment-indexing
 description: Create and use BAI/CSI indices for BAM/CRAM files using samtools and pysam. Use when enabling random access to alignment files or fetching specific genomic regions.
 tool_type: cli
 primary_tool: samtools
-measurable_outcome: Execute skill workflow successfully with valid output within 15 minutes.
-allowed-tools:
-  - read_file
-  - run_shell_command
 ---
+
+## Version Compatibility
+
+Reference examples tested with: pysam 0.22+, samtools 1.19+
+
+Before using code patterns, verify installed versions match. If versions differ:
+- Python: `pip show <package>` then `help(module.function)` to check signatures
+- CLI: `<tool> --version` then `<tool> --help` to confirm flags
+
+If code throws ImportError, AttributeError, or TypeError, introspect the installed
+package and adapt the example to match the actual API rather than retrying.
 
 # Alignment Indexing
 
 Create indices for random access to alignment files using samtools and pysam.
 
+**"Index a BAM file"** -> Create a .bai/.csi index enabling random access to genomic regions.
+- CLI: `samtools index file.bam`
+- Python: `pysam.index('file.bam')`
+
 ## Index Types
 
-| Index | Extension | Use Case |
-|-------|-----------|----------|
-| BAI | `.bai` | Standard BAM index, chromosomes < 512 Mbp |
-| CSI | `.csi` | Large chromosomes, custom bin sizes |
-| CRAI | `.crai` | CRAM index |
+| Index | Extension | Max contig | Bin shift | When required |
+|-------|-----------|-----------|-----------|---------------|
+| BAI | `.bai` / `.bam.bai` | 2^29 bp ≈ 537 Mbp | fixed (16 kb) | Default for human, mouse, fly, fish |
+| CSI | `.csi` / `.bam.csi` | 2^(min_shift + depth*3) | configurable via `-m` | **Required** for any contig >537 Mbp |
+| CRAI | `.crai` / `.cram.crai` | chunk-based | n/a | CRAM only |
+| TBI | `.tbi` | 2^29-1 | fixed | tabix VCF/BED -- same limit as BAI |
+
+### Which Index for Which Genome
+
+| Genome | Largest contig | Index |
+|--------|---------------|-------|
+| GRCh38 / GRCh37 (human) | 248 Mbp | BAI |
+| GRCm39 (mouse) | 195 Mbp | BAI |
+| GRCz11 (zebrafish), TAIR10 (Arabidopsis) | 78 Mbp / 30 Mbp | BAI |
+| Wheat IWGSC (Triticum aestivum) | ~830 Mbp (chr3B) | **CSI** |
+| Pine, fir, axolotl, sugar pine | multi-Gbp | **CSI with larger `-m`** |
+| Long-read assembly with very large contigs | varies | check `cut -f2 ref.fa.fai \| sort -nr \| head -1` |
+
+For polyploid plants and salamander-scale genomes, increase the bin shift:
+```bash
+# Default CSI matches BAI bin layout: 2^(14 + 5*3) = 2^29 bp ≈ 537 Mbp per contig
+samtools index -c file.bam
+
+# Larger min_shift for contigs >537 Mbp (wheat, axolotl, sugar pine)
+samtools index -c -m 18 file.bam   # 2^(18+15) = 2^33 = ~8.5 Gbp per contig
+```
+
+**Index file precedence:** htslib (and therefore the samtools CLI) tries `.csi` before `.bai` on auto-load, so when both exist the `.csi` is used -- a stale `.bai` left over after re-indexing to CSI is generally ignored. (Note: htsjdk/Java prefers `.bai`, the opposite order.) Removing the obsolete `.bai` still avoids confusion.
 
 ## samtools index
 
@@ -79,6 +100,10 @@ samtools index sorted.bam
 
 ## Using Indices for Region Access
 
+**Goal:** Extract reads overlapping specific genomic coordinates from an indexed BAM.
+
+**Approach:** With the index present, `samtools view` or `pysam.fetch()` can jump directly to the relevant file offset instead of scanning the entire file.
+
 ### samtools view with Region
 ```bash
 # Requires index file present
@@ -107,7 +132,9 @@ pysam.index('input.bam')
 
 ### Create CSI Index
 ```python
-pysam.index('input.bam', 'input.bam.csi', csi=True)
+# pysam.index passes through to samtools index; pass the -c flag for CSI.
+pysam.index('-c', 'input.bam')
+# Produces input.bam.csi.
 ```
 
 ### Fetch with Index
@@ -185,7 +212,22 @@ chr2    242193529    4500000    0
 *       0            0          10000
 ```
 
-Columns: reference name, length, mapped reads, unmapped reads
+Columns: reference name, length, mapped reads, unmapped reads.
+
+### What "mapped" Actually Counts (Caveat)
+
+The mapped column counts **every alignment record with that RNAME, including secondary AND supplementary**. For long-read minimap2 output, where a single read can produce many supplementary chimeric alignments, idxstats overcounts input reads -- typically 1.5-3x.
+
+For unique read counts, use primary-only:
+```bash
+samtools view -c -F 2304 input.bam chr1   # primary only
+```
+
+Cross-check unmapped consistency (a senior sanity check):
+```bash
+samtools idxstats file.bam | awk '{sum+=$4} END {print sum}'   # idxstats unmapped (sum across all rows; PE orphans get a contig RNAME)
+samtools view -c -f 4 -F 2304 file.bam                         # primary unmapped (should match)
+```
 
 ### Sum Total Mapped Reads
 ```bash
@@ -223,11 +265,32 @@ with pysam.FastaFile('reference.fa') as ref:
 | Task | samtools | pysam |
 |------|----------|-------|
 | Create BAI | `samtools index file.bam` | `pysam.index('file.bam')` |
-| Create CSI | `samtools index -c file.bam` | `pysam.index('file.bam', csi=True)` |
+| Create CSI | `samtools index -c file.bam` | `pysam.index('-c', 'file.bam')` |
 | Fetch region | `samtools view file.bam chr1:1-1000` | `bam.fetch('chr1', 0, 1000)` |
 | Count in region | `samtools view -c file.bam chr1:1-1000` | `bam.count('chr1', 0, 1000)` |
 | Index stats | `samtools idxstats file.bam` | `bam.get_index_statistics()` |
 | Index FASTA | `samtools faidx ref.fa` | Automatic with FastaFile |
+
+## Index Staleness
+
+If the BAM was modified after indexing, the index points to wrong file offsets and region queries return wrong (or zero) reads. Quick check:
+```bash
+if [ input.bam -nt input.bam.bai ]; then
+    echo "Index older than BAM; re-indexing"
+    samtools index input.bam
+fi
+```
+
+## Contig-Naming Sanity Check
+
+A leading cause of "my variant calling produced empty VCFs" tickets: querying `chrM` against a BAM that uses `MT` (or `chr1` vs `1`). Always inspect contig conventions before region queries:
+```bash
+samtools view -H input.bam | grep '^@SQ' | head -3
+# Compare with reference dict:
+samtools dict ref.fa | head -3
+```
+
+UCSC convention uses `chr1`/`chrM`; Ensembl/NCBI uses `1`/`MT`. The two are not interchangeable; tools fail with "contig not found" or silently return zero reads.
 
 ## Common Errors
 
@@ -236,6 +299,8 @@ with pysam.FastaFile('reference.fa') as ref:
 | `random alignment retrieval only works for indexed BAM` | Missing index | Run `samtools index file.bam` |
 | `file is not sorted` | Unsorted BAM | Sort first with `samtools sort` |
 | `chromosome not found` | Wrong chromosome name | Check names with `samtools view -H` |
+| Region query returns zero reads on a known-populated locus | Stale BAI / `chr` vs no-`chr` mismatch | Re-index; verify naming convention |
+| BAI silently truncates reads on contigs >537 Mbp | Plant / amphibian / amplified genome | Use CSI: `samtools index -c file.bam` |
 
 ## Related Skills
 
@@ -244,6 +309,3 @@ with pysam.FastaFile('reference.fa') as ref:
 - alignment-filtering - Filter by regions using index
 - bam-statistics - Use idxstats for quick counts
 - sequence-io/read-sequences - Index FASTA with SeqIO.index_db()
-
-
-<!-- AUTHOR_SIGNATURE: 9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE -->

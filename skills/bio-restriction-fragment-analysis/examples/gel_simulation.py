@@ -1,17 +1,9 @@
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
 '''Simulate gel electrophoresis pattern'''
+# Reference: biopython 1.83+ (API verified on 1.86) | Verify API if version differs
+# A band size shared by two fragments co-migrates as one brighter band (intensity ~ mass).
 
 from Bio import SeqIO
-from Bio.Restriction import EcoRI, BamHI, HindIII, RestrictionBatch, Analysis
+from Bio.Restriction import EcoRI, BamHI, HindIII
 
 record = SeqIO.read('sequence.fasta', 'fasta')
 seq = record.seq
@@ -19,7 +11,7 @@ seq = record.seq
 ladder = [10000, 8000, 6000, 5000, 4000, 3000, 2500, 2000, 1500, 1000, 750, 500, 250]
 
 def get_fragment_sizes(seq, enzyme, linear=True):
-    fragments = enzyme.catalyze(seq, linear=linear)[0]
+    fragments = enzyme.catalyze(seq, linear=linear)   # tuple of fragments; no [0]
     return sorted([len(f) for f in fragments], reverse=True)
 
 digests = {
@@ -54,5 +46,3 @@ for name, sizes in digests.items():
         print(f'  {name}: {sizes} (n={len(sizes)})')
     else:
         print(f'  {name}: No cuts')
-
-__AUTHOR_SIGNATURE__ = "9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE"

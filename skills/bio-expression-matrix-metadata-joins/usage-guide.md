@@ -1,16 +1,3 @@
-<!--
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
--->
-
 # Metadata Joins - Usage Guide
 
 ## Overview
@@ -229,11 +216,23 @@ def export_for_limma(counts, metadata, prefix):
 ```
 
 ## Tips
+
 - Always verify sample order matches between counts and metadata before analysis
-- Set factor reference levels explicitly (e.g., 'control' before 'treated') for interpretable results
+- Set factor reference levels explicitly (e.g., 'control' before 'treated') for interpretable results -- do not rely on alphabetical ordering
 - Include batch information whenever available to account for technical variation
+- Check for confounding between experimental variables and batch early -- if perfectly confounded, no correction is possible
+- Run a sex check using XIST and Y-linked genes before DE analysis to catch sample mislabeling
+- For paired designs, include the pairing variable before the condition of interest in the model formula
+- When using interaction terms, remember that the main effect applies only at the reference level of the other factor
 - Validate metadata completeness early to avoid cryptic errors in downstream tools
 - Use descriptive column names and document the meaning of categorical levels
+- Keep batch, sex, age, RIN, and library prep date in metadata even if not part of the design -- they may be needed for QC or covariate adjustment
 
+## Related Skills
 
-<!-- AUTHOR_SIGNATURE: 9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE -->
+- expression-matrix/counts-ingest - Load count data
+- expression-matrix/gene-id-mapping - Convert gene IDs
+- expression-matrix/normalization - Normalize before visualization
+- differential-expression/deseq2-basics - Downstream DE analysis
+- differential-expression/batch-correction - Batch effect correction
+- single-cell/preprocessing - Single-cell metadata handling

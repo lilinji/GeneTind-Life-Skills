@@ -162,7 +162,7 @@ Agent 应当列出已安装的技能及其功能说明。
 | BioOS 扩展套件        | 285+    | 端到端流程、肿瘤智能体、临床 AI                |
 | ClawBio 管道          | 22      | scRNA 编排、GWAS、祖先分析、药物基因组学       |
 | 模拟与本体论          | 17      | 本体验证、数值求解器、网格生成                 |
-| **总计**              | **872** |                                                |
+| **总计**              | **1706** |                                                |
 
 ---
 
@@ -636,11 +636,11 @@ Agent 应当列出已安装的技能及其功能说明。
 | [bio-alignment-msa-parsing](skills/bio-alignment-msa-parsing/)                                         | 解析和分析多序列比对（FASTA、ClustalW、Stockholm格式）。      |
 | [bio-alignment-msa-statistics](skills/bio-alignment-msa-statistics/)                                   | 计算MSA统计：保守性、缺口含量、熵。                           |
 | [bio-alignment-pairwise](skills/bio-alignment-pairwise/)                                               | 使用Smith-Waterman、Needleman-Wunsch、BLAST进行两两序列比对。 |
-| [bio-longread-alignment](skills/bio-longread-alignment/)                                               | 使用minimap2比对长读长（ONT/PacBio）；排序和索引BAM文件。     |
-| [bio-longread-qc](skills/bio-longread-qc/)                                                             | 长读长测序质量控制：读长长度、N50、错误率。                   |
-| [bio-longread-medaka](skills/bio-longread-medaka/)                                                     | 使用Oxford Nanopore Medaka进行共识校正和变异检测。            |
-| [bio-longread-structural-variants](skills/bio-longread-structural-variants/)                           | 使用Sniffles/PBSV从长读长数据调用大型结构变异。               |
-| [bio-basecalling](skills/bio-basecalling/)                                                             | 使用Dorado/Guppy对原始ONT信号进行碱基识别；转换FAST5为FASTQ。 |
+| [bio-long-read-sequencing-long-read-alignment](skills/bio-long-read-sequencing-long-read-alignment/)                                               | 使用minimap2比对长读长（ONT/PacBio）；排序和索引BAM文件。     |
+| [bio-long-read-sequencing-long-read-qc](skills/bio-long-read-sequencing-long-read-qc/)                                                             | 长读长测序质量控制：读长长度、N50、错误率。                   |
+| [bio-long-read-sequencing-medaka-polishing](skills/bio-long-read-sequencing-medaka-polishing/)                                                     | 使用Oxford Nanopore Medaka进行共识校正和变异检测。            |
+| [bio-long-read-sequencing-structural-variants](skills/bio-long-read-sequencing-structural-variants/)                           | 使用Sniffles/PBSV从长读长数据调用大型结构变异。               |
+| [bio-long-read-sequencing-basecalling](skills/bio-long-read-sequencing-basecalling/)                                                             | 使用Dorado/Guppy对原始ONT信号进行碱基识别；转换FAST5为FASTQ。 |
 | [bio-compressed-files](skills/bio-compressed-files/)                                                   | 处理压缩生物信息文件：bgzip、tabix、zstd、htslib。            |
 | [bio-format-conversion](skills/bio-format-conversion/)                                                 | 生物信息格式转换：FASTQ↔FASTA、BAM↔CRAM、BED↔GTF。            |
 | [bio-sequence-statistics](skills/bio-sequence-statistics/)                                             | 计算序列统计：GC含量、长度分布、复杂度。                      |
@@ -648,7 +648,7 @@ Agent 应当列出已安装的技能及其功能说明。
 | [bio-write-sequences](skills/bio-write-sequences/)                                                     | 将生物序列写入FASTA/FASTQ并保留元数据。                       |
 | [bio-filter-sequences](skills/bio-filter-sequences/)                                                   | 按长度、质量、模式或分类标签过滤序列。                        |
 | [bio-batch-processing](skills/bio-batch-processing/)                                                   | 跨样本和队列批量处理大型生物信息数据集。                      |
-| [bio-rnaseq-qc](skills/bio-rnaseq-qc/)                                                                 | RNA-seq专项质控：链特异性、rRNA污染、基因体覆盖度。           |
+| [bio-read-qc-rnaseq-qc](skills/bio-read-qc-rnaseq-qc/)                                                                 | RNA-seq专项质控：链特异性、rRNA污染、基因体覆盖度。           |
 | [bio-long-read-sequencing-clair3-variants](skills/bio-long-read-sequencing-clair3-variants/)           | 使用Clair3深度学习模型从长读长测序调用变异。                  |
 | [bio-long-read-sequencing-isoseq-analysis](skills/bio-long-read-sequencing-isoseq-analysis/)           | Iso-Seq全长转录本分析用于亚型发现。                           |
 | [bio-long-read-sequencing-nanopore-methylation](skills/bio-long-read-sequencing-nanopore-methylation/) | 使用Modbam2bed从Oxford Nanopore测序识别CpG甲基化。            |
@@ -662,10 +662,10 @@ Agent 应当列出已安装的技能及其功能说明。
 
 | 技能                                                                                                 | 描述                                                 |
 | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| [bio-de-deseq2-basics](skills/bio-de-deseq2-basics/)                                                 | DESeq2差异表达分析：设计矩阵、大小因子、离散度。     |
-| [bio-de-edger-basics](skills/bio-de-edger-basics/)                                                   | EdgeR基于计数数据的差异表达（经验贝叶斯离散度）。    |
-| [bio-de-results](skills/bio-de-results/)                                                             | 提取、过滤和注释DESeq2/EdgeR结果表。                 |
-| [bio-de-visualization](skills/bio-de-visualization/)                                                 | 差异表达结果的火山图、MA图和热图。                   |
+| [bio-differential-expression-deseq2-basics](skills/bio-differential-expression-deseq2-basics/)                                                 | DESeq2差异表达分析：设计矩阵、大小因子、离散度。     |
+| [bio-differential-expression-edger-basics](skills/bio-differential-expression-edger-basics/)                                                   | EdgeR基于计数数据的差异表达（经验贝叶斯离散度）。    |
+| [bio-differential-expression-de-results](skills/bio-differential-expression-de-results/)                                                             | 提取、过滤和注释DESeq2/EdgeR结果表。                 |
+| [bio-differential-expression-de-visualization](skills/bio-differential-expression-de-visualization/)                                                 | 差异表达结果的火山图、MA图和热图。                   |
 | [bio-differential-expression-batch-correction](skills/bio-differential-expression-batch-correction/) | 使用ComBat/limma消除多队列差异表达分析的批次效应。   |
 | [bio-differential-expression-timeseries-de](skills/bio-differential-expression-timeseries-de/)       | 使用样条和混合模型进行时序差异表达分析。             |
 | [bio-differential-splicing](skills/bio-differential-splicing/)                                       | 使用rMATS或MAJIQ检测差异可变剪接事件。               |
@@ -848,10 +848,10 @@ Agent 应当列出已安装的技能及其功能说明。
 | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | [bio-structural-biology-alphafold-predictions](skills/bio-structural-biology-alphafold-predictions/)             | 使用AlphaFold2/3预测：模型质量评估、置信度评分。      |
 | [bio-structural-biology-modern-structure-prediction](skills/bio-structural-biology-modern-structure-prediction/) | 使用ESMFold、RoseTTAFold和OpenFold进行现代结构预测。  |
-| [bio-pdb-geometric-analysis](skills/bio-pdb-geometric-analysis/)                                                 | 蛋白质结构几何分析：距离、角度、接触、RMSD。          |
-| [bio-pdb-structure-io](skills/bio-pdb-structure-io/)                                                             | 使用BioPython或Gemmi读写PDB/mmCIF结构文件。           |
-| [bio-pdb-structure-modification](skills/bio-pdb-structure-modification/)                                         | 修改蛋白质结构：添加氢原子、突变残基、能量最小化。    |
-| [bio-pdb-structure-navigation](skills/bio-pdb-structure-navigation/)                                             | 导航和检查PDB结构：链、残基、原子选择。               |
+| [bio-structural-biology-geometric-analysis](skills/bio-structural-biology-geometric-analysis/)                                                 | 蛋白质结构几何分析：距离、角度、接触、RMSD。          |
+| [bio-structural-biology-structure-io](skills/bio-structural-biology-structure-io/)                                                             | 使用BioPython或Gemmi读写PDB/mmCIF结构文件。           |
+| [bio-structural-biology-structure-modification](skills/bio-structural-biology-structure-modification/)                                         | 修改蛋白质结构：添加氢原子、突变残基、能量最小化。    |
+| [bio-structural-biology-structure-navigation](skills/bio-structural-biology-structure-navigation/)                                             | 导航和检查PDB结构：链、残基、原子选择。               |
 | [bio-molecular-descriptors](skills/bio-molecular-descriptors/)                                                   | 计算分子描述符（RDKit）：MW、LogP、TPSA、指纹。       |
 | [bio-molecular-io](skills/bio-molecular-io/)                                                                     | 使用RDKit读写化学结构格式：SDF、SMILES、MOL2、PDB。   |
 | [bio-reaction-enumeration](skills/bio-reaction-enumeration/)                                                     | 从SMARTS反应模板枚举反应和产物。                      |
@@ -1110,7 +1110,7 @@ Agent 应当列出已安装的技能及其功能说明。
 | [bio-alignment-filtering](skills/bio-alignment-filtering/)                       | 按标志、质量、区域或配对状态过滤比对结果。                     |
 | [bio-alignment-indexing](skills/bio-alignment-indexing/)                         | 使用 samtools index 为 BAM/CRAM 文件建立索引以实现随机访问。   |
 | [bio-alignment-validation](skills/bio-alignment-validation/)                     | 验证比对文件完整性，检测截断或损坏文件。                       |
-| [bio-alignment-files-bam-statistics](skills/bio-alignment-files-bam-statistics/) | 计算比对统计数据：flagstat、idxstats、覆盖深度。               |
+| [bio-bam-statistics](skills/bio-bam-statistics/) | 计算比对统计数据：flagstat、idxstats、覆盖深度。               |
 | [bio-sam-bam-basics](skills/bio-sam-bam-basics/)                                 | 使用 samtools/pysam 读取、检查和操作 SAM/BAM 文件。            |
 | [bio-duplicate-handling](skills/bio-duplicate-handling/)                         | 使用 Picard 或 samtools markdup 标记和去除 PCR 重复。          |
 | [bio-pileup-generation](skills/bio-pileup-generation/)                           | 从 BAM 生成碱基级 pileup 用于变异检测和覆盖分析。              |
@@ -1177,7 +1177,7 @@ Agent 应当列出已安装的技能及其功能说明。
 | [bio-genome-intervals-coverage-analysis](skills/bio-genome-intervals-coverage-analysis/)       | 计算基因组区域的读段深度覆盖率。                     |
 | [bio-genome-intervals-bigwig-tracks](skills/bio-genome-intervals-bigwig-tracks/)               | 从 BAM/bedGraph 创建和查询 BigWig 信号轨迹。         |
 | [bio-genome-intervals-gtf-gff-handling](skills/bio-genome-intervals-gtf-gff-handling/)         | 解析和操作 GTF/GFF 注释文件。                        |
-| [bio-bedgraph-handling](skills/bio-bedgraph-handling/)                                         | 处理 bedGraph 覆盖文件：算术运算、归一化、格式转换。 |
+| [bio-genome-intervals-bedgraph-handling](skills/bio-genome-intervals-bedgraph-handling/)                                         | 处理 bedGraph 覆盖文件：算术运算、归一化、格式转换。 |
 
 #### RNA 定量
 
@@ -1314,8 +1314,8 @@ Agent 应当列出已安装的技能及其功能说明。
 | [bio-workflows-outbreak-pipeline](skills/bio-workflows-outbreak-pipeline/)                         | 病原体基因组：组装 → 分型 → 系统动力学 → 传播分析。      |
 | [bio-workflows-biomarker-pipeline](skills/bio-workflows-biomarker-pipeline/)                       | 生物标志物发现：组学 → 特征选择 → 验证 → 报告。          |
 | [bio-workflows-metabolic-modeling-pipeline](skills/bio-workflows-metabolic-modeling-pipeline/)     | 代谢模型重建 → FBA → 模拟 → 可视化。                     |
-| [bio-splicing-pipeline](skills/bio-splicing-pipeline/)                                             | 选择性剪接分析：rMATS → PSI → 差异分析 → sashimi 图。    |
-| [bio-liquid-biopsy-pipeline](skills/bio-liquid-biopsy-pipeline/)                                   | 液体活检：cfDNA/ctDNA QC → 突变检测 → TMB → MRD。        |
+| [bio-workflows-splicing-pipeline](skills/bio-workflows-splicing-pipeline/)                                             | 选择性剪接分析：rMATS → PSI → 差异分析 → sashimi 图。    |
+| [bio-workflows-liquid-biopsy-pipeline](skills/bio-workflows-liquid-biopsy-pipeline/)                                   | 液体活检：cfDNA/ctDNA QC → 突变检测 → TMB → MRD。        |
 | [bio-workflow-management-snakemake-workflows](skills/bio-workflow-management-snakemake-workflows/) | 创建和管理 Snakemake 可重复生物信息工作流。              |
 | [bio-workflow-management-nextflow-pipelines](skills/bio-workflow-management-nextflow-pipelines/)   | 构建和运行 Nextflow (DSL2) 生物信息管道。                |
 | [bio-workflow-management-cwl-workflows](skills/bio-workflow-management-cwl-workflows/)             | 编写通用工作流语言（CWL）可移植工作流定义。              |
@@ -1326,9 +1326,9 @@ Agent 应当列出已安装的技能及其功能说明。
 | 技能                                                                                                         | 描述                                                  |
 | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
 | [bio-data-visualization-heatmaps-clustering](skills/bio-data-visualization-heatmaps-clustering/)             | 使用 ComplexHeatmap 或 seaborn 进行层次聚类热图。     |
-| [bio-data-visualization-volcano-customization](skills/bio-data-visualization-volcano-customization/)         | 使用 ggplot2 或 matplotlib 为差异表达结果定制火山图。 |
+| [bio-data-visualization-volcano-and-ma-plots](skills/bio-data-visualization-volcano-and-ma-plots/)         | 使用 ggplot2 或 matplotlib 为差异表达结果定制火山图。 |
 | [bio-data-visualization-circos-plots](skills/bio-data-visualization-circos-plots/)                           | 使用 Circos 或 pycirclize 进行环形基因组可视化。      |
-| [bio-data-visualization-genome-browser-tracks](skills/bio-data-visualization-genome-browser-tracks/)         | 从 BAM/BigWig 生成基因组浏览器轨迹和 IGV 会话。       |
+| [bio-data-visualization-genome-tracks](skills/bio-data-visualization-genome-tracks/)         | 从 BAM/BigWig 生成基因组浏览器轨迹和 IGV 会话。       |
 | [bio-data-visualization-genome-tracks](skills/bio-data-visualization-genome-tracks/)                         | 使用 pyGenomeTracks 绘制多面板基因组轨迹图。          |
 | [bio-data-visualization-ggplot2-fundamentals](skills/bio-data-visualization-ggplot2-fundamentals/)           | R ggplot2 用于出版质量基因组学和组学图表。            |
 | [bio-data-visualization-interactive-visualization](skills/bio-data-visualization-interactive-visualization/) | 使用 Plotly、Bokeh 或 shiny 进行交互式组学可视化。    |
@@ -1566,3 +1566,868 @@ Agent 应当列出已安装的技能及其功能说明。
 | [using-git-worktrees](skills/using-git-worktrees/)                       | 为功能开发和计划执行创建隔离的 git 工作树。              |
 | [finishing-a-development-branch](skills/finishing-a-development-branch/) | 完成开发分支：合并、PR 或清理，提供结构化决策选项。      |
 | [using-superpowers](skills/using-superpowers/)                           | 元技能：在对话开始时发现并使用可用技能完成任何任务。     |
+
+---
+
+## 新增技能 (2026-08 整合)
+
+### pre-existing
+
+| Skill | Description |
+| --- | --- |
+| [21-cfr-part-11](skills/21-cfr-part-11/) |  |
+| [academic-literature-search](skills/academic-literature-search/) |  |
+| [activitypub-testing](skills/activitypub-testing/) | Testing patterns for PHPUnit and Playwright E2E tests. |
+| [add-uint-support](skills/add-uint-support/) | Add unsigned integer (uint) type support to PyTorch operators by updating AT_DISPATCH macros. |
+| [affinity-proteomics](skills/affinity-proteomics/) | Unified analysis pipeline for affinity-based proteomics platforms — Olink (PEA, NPX) and SomaLogic SomaScan (SOMAmer, |
+| [Agent-Development](skills/Agent-Development/) | This skill should be used when the user asks to "create an agent", "add an agent", "write a subagent", "agent frontmatter", "when to use… |
+| [AgentDB-Advanced-Features](skills/AgentDB-Advanced-Features/) | Master advanced AgentDB features including QUIC synchronization, multi-database management, custom distance metrics, hybrid search, and… |
+| [AgentDB-Learning-Plugins](skills/AgentDB-Learning-Plugins/) | Create and train AI learning plugins with AgentDB's 9 reinforcement learning algorithms. |
+| [AgentDB-Memory-Patterns](skills/AgentDB-Memory-Patterns/) | Implement persistent memory patterns for AI agents using AgentDB. |
+| [AgentDB-Performance-Optimization](skills/AgentDB-Performance-Optimization/) | Optimize AgentDB performance with quantization (4-32x memory reduction), HNSW indexing (150x faster search), caching, and batch operations. |
+| [AgentDB-Vector-Search](skills/AgentDB-Vector-Search/) | Implement semantic vector search with AgentDB for intelligent document retrieval, similarity matching, and context-aware querying. |
+| [agile-product-owner](skills/agile-product-owner/) | Agile product ownership toolkit for Senior Product Owner including INVEST-compliant user story generation, sprint planning, backlog… |
+| [ai-llm-engineering](skills/ai-llm-engineering/) | | |
+| [ai-multimodal](skills/ai-multimodal/) | Process and generate multimedia content using Google Gemini API. |
+| [alex-hormozi-pitch](skills/alex-hormozi-pitch/) | Create irresistible offers and pitches using Alex Hormozi's methodology from $100M Offers. |
+| [algorithmic-art](skills/algorithmic-art/) | Creating algorithmic art using p5.js with seeded randomness and interactive parameter exploration. |
+| [All-Traditions-Speaking-as-One](skills/All-Traditions-Speaking-as-One/) | Deploy universal wisdom voices from all traditions simultaneously - Hindu, Buddhist, Taoist, Abrahamic, Indigenous, Scientific - revealing… |
+| [analytical-method-validation](skills/analytical-method-validation/) | Plan, execute, and document validation, verification, and transfer of analytical procedures under the governing framework - ICH Q2(R2) and… |
+| [analyze-fasta](skills/analyze-fasta/) | Analyze a single FASTA file (nucleotide or protein), compute sequence-level metrics (GC, ORFs, MW, pI, GRAVY, secondary-structure… |
+| [analyze-lab-video-cell-behavior](skills/analyze-lab-video-cell-behavior/) | Automated cell behavior analysis from microscopy or XR lab recordings. |
+| [Analyzing-AgentScope-Library](skills/Analyzing-AgentScope-Library/) | This skill provides a way to retrieve information from the AgentScope library for analysis and decision-making. |
+| [analyzing-financial-statements](skills/analyzing-financial-statements/) | This skill calculates key financial ratios and metrics from financial statement data for investment analysis |
+| [ancestry-risk-profiler](skills/ancestry-risk-profiler/) | >- |
+| [andrew-kane-gem-writer](skills/andrew-kane-gem-writer/) | Write Ruby gems following Andrew Kane's proven patterns and philosophy. |
+| [angular-migration](skills/angular-migration/) | Migrate from AngularJS to Angular using hybrid mode, incremental component rewriting, and dependency injection updates. |
+| [api-design-principles](skills/api-design-principles/) | Master REST and GraphQL API design principles to build intuitive, scalable, and maintainable APIs that delight developers. |
+| [api-test-generator](skills/api-test-generator/) | Генерация полных Python pytest тестов для REST API эндпоинтов с валидацией схемы. |
+| [applying-brand-guidelines](skills/applying-brand-guidelines/) | This skill applies consistent corporate branding and styling to all generated documents including colors, fonts, layouts, and messaging |
+| [arbor](skills/arbor/) | Autonomously improve a real artifact (code, training recipe, agent harness, data pipeline, prompt) against an objective and an evaluator,… |
+| [archaic-introgression](skills/archaic-introgression/) | Detect Neanderthal and Denisovan introgression segments from modern human genomes |
+| [architecture-patterns](skills/architecture-patterns/) | Implement proven backend architecture patterns including Clean Architecture, Hexagonal Architecture, and Domain-Driven Design. |
+| [archon](skills/archon/) | Interactive Archon integration for knowledge base and project management via REST API. |
+| [article-data-fetcher](skills/article-data-fetcher/) | >- |
+| [article-writing](skills/article-writing/) | Write articles, guides, blog posts, tutorials, newsletter issues, and other long-form content in a distinctive voice derived from supplied… |
+| [artifacts-builder](skills/artifacts-builder/) | Suite of tools for creating elaborate, multi-component claude.ai HTML artifacts using modern frontend web technologies (React, Tailwind… |
+| [astropy](skills/astropy/) | Core Python library for astronomy and astrophysics workflows that need Astropy APIs, including units/quantities, coordinates, FITS I/O,… |
+| [async-python-patterns](skills/async-python-patterns/) | Master Python asyncio, concurrent programming, and async/await patterns for high-performance applications. |
+| [at-dispatch-v2](skills/at-dispatch-v2/) | Convert PyTorch AT_DISPATCH macros to AT_DISPATCH_V2 format in ATen C++ code. |
+| [audit-logging](skills/audit-logging/) |  |
+| [auth-implementation-patterns](skills/auth-implementation-patterns/) | Master authentication and authorization patterns including JWT, OAuth2, session management, and RBAC to build secure, scalable access… |
+| [authentication](skills/authentication/) |  |
+| [automated-testing](skills/automated-testing/) |  |
+| [autoskill](skills/autoskill/) | Observe the user's screen via screenpipe, detect repeated research workflows, match them against existing scientific-agent-skills, and… |
+| [Awakening-Stage-Recognition](skills/Awakening-Stage-Recognition/) | Recognize which awakening stage consciousness is navigating through. |
+| [aws-cdk-development](skills/aws-cdk-development/) | AWS Cloud Development Kit (CDK) expert for building cloud infrastructure with TypeScript/Python. |
+| [aws-cost-operations](skills/aws-cost-operations/) | This skill provides AWS cost optimization, monitoring, and operational best practices with integrated MCP servers for billing analysis,… |
+| [aws-serverless-eda](skills/aws-serverless-eda/) | AWS serverless and event-driven architecture expert based on Well-Architected Framework. |
+| [aws-skills](skills/aws-skills/) | Collection of AWS development skills covering CDK infrastructure as code, cost optimization, and serverless/event-driven architectures with… |
+| [backend-ai-guide](skills/backend-ai-guide/) | | |
+| [backend-dev-guidelines](skills/backend-dev-guidelines/) | Comprehensive backend development guide for Langfuse's Next.js 14/tRPC/Express/TypeScript monorepo. |
+| [Backend-Migration-Standards](skills/Backend-Migration-Standards/) | Create and manage database migrations with reversible changes, proper naming conventions, and zero-downtime deployment strategies. |
+| [Backend-Models-Standards](skills/Backend-Models-Standards/) | Define database models with clear naming, appropriate data types, constraints, relationships, and validation at multiple layers. |
+| [bap-identity](skills/bap-identity/) | Manage BAP (Bitcoin Attestation Protocol) identity files using bap-cli. |
+| [bash-defensive-patterns](skills/bash-defensive-patterns/) | Master defensive Bash programming techniques for production-grade scripts. |
+| [bats-testing-patterns](skills/bats-testing-patterns/) | Master Bash Automated Testing System (Bats) for comprehensive shell script testing. |
+| [bd-issue-tracking](skills/bd-issue-tracking/) | Track complex, multi-session work with dependency graphs using bd (beads) issue tracker. |
+| [better-auth](skills/better-auth/) | Implement authentication and authorization with Better Auth - a framework-agnostic TypeScript authentication framework. |
+| [bgpt-mcp](skills/bgpt-mcp/) | Search scientific papers via the BGPT MCP server and retrieve structured experimental data — methods, results, |
+| [bids](skills/bids/) | > |
+| [bigquery-public](skills/bigquery-public/) | Run read-only SQL against BigQuery public datasets with local result capture, cost safeguards, and reproducibility |
+| [billing-automation](skills/billing-automation/) | Build automated billing systems for recurring payments, invoicing, subscription lifecycle, and dunning management. |
+| [bio-alignment-amplicon-clipping](skills/bio-alignment-amplicon-clipping/) | Trim PCR primers from aligned reads in amplicon-panel BAMs using samtools ampliconclip. |
+| [bio-alignment-multiple](skills/bio-alignment-multiple/) | Perform multiple sequence alignment using MAFFT, MUSCLE5, ClustalOmega, or T-Coffee. |
+| [bio-alignment-structural](skills/bio-alignment-structural/) | Align protein structures using Foldseek 3Di, TM-align, US-align, DALI, or Foldmason for structural MSA. |
+| [bio-alignment-trimming](skills/bio-alignment-trimming/) | Trim multiple sequence alignments using ClipKIT, trimAl, BMGE, Divvier, or HMMcleaner with mode selection guidance per downstream goal. |
+| [bio-analytical-validation](skills/bio-analytical-validation/) | Treats a ctDNA assay as a molecule-counting experiment at the Poisson edge and builds its analytical-validation case the… |
+| [bio-atac-seq-allele-specific-accessibility](skills/bio-atac-seq-allele-specific-accessibility/) | Detect allele-specific chromatin accessibility from ATAC-seq using WASP, GATK ASEReadCounter, or RASQUAL. |
+| [bio-atac-seq-co-accessibility](skills/bio-atac-seq-co-accessibility/) | Infer cis-regulatory connections (peak-to-peak co-accessibility) from scATAC-seq using Cicero, ArchR getCoAccessibility, or SCENIC+. |
+| [bio-atac-seq-consensus-peakset](skills/bio-atac-seq-consensus-peakset/) | Build a differential-ready consensus peakset from per-replicate ATAC-seq peaks using iterative overlap removal, fixed-width re-centering,… |
+| [bio-atac-seq-deep-learning-atac](skills/bio-atac-seq-deep-learning-atac/) | Sequence-based deep learning for ATAC-seq using chromBPNet, BPNet, scBasset, or Enformer. |
+| [bio-atac-seq-enhancer-gene-linking](skills/bio-atac-seq-enhancer-gene-linking/) | Predict enhancer-gene regulatory connections from ATAC-seq using ABC, ENCODE-rE2G, HiChIP, or Cicero. |
+| [bio-atac-seq-single-cell-atac](skills/bio-atac-seq-single-cell-atac/) | Process and analyze single-cell ATAC-seq data with Signac, ArchR, SnapATAC2, or Cell Ranger ATAC. |
+| [bio-bam-statistics](skills/bio-bam-statistics/) | Generate alignment statistics using samtools flagstat, stats, depth, coverage, and mosdepth. |
+| [bio-biomart-queries](skills/bio-biomart-queries/) | Bulk-query Ensembl BioMart (and other BioMart instances) for cross-database ID mapping, gene/transcript/exon coordinates, and ortholog… |
+| [bio-causal-genomics-effector-gene-prioritization](skills/bio-causal-genomics-effector-gene-prioritization/) | Maps GWAS-implicated loci to candidate effector (causal) genes by integrating variant-to-gene (V2G) features via Open Targets L2G (Mountjoy… |
+| [bio-causal-genomics-genetic-correlation](skills/bio-causal-genomics-genetic-correlation/) | Estimates bivariate genetic correlation (rg) between traits from GWAS summary statistics or individual-level genotypes using cross-trait… |
+| [bio-causal-genomics-genomic-sem](skills/bio-causal-genomics-genomic-sem/) | Fits structural equation models to GWAS summary statistics using GenomicSEM (Grotzinger 2019), including common-factor models, confirmatory… |
+| [bio-causal-genomics-heritability-partitioning](skills/bio-causal-genomics-heritability-partitioning/) | Estimates SNP heritability and partitions it across functional annotations, cell types, and loci from GWAS summary statistics or… |
+| [bio-causal-genomics-proteome-mr-drug-target](skills/bio-causal-genomics-proteome-mr-drug-target/) | Runs cis-pQTL Mendelian randomization for drug-target validation using UKB-PPP (Olink), deCODE (SomaScan), Fenland, INTERVAL, ARIC, and… |
+| [bio-causal-genomics-transcriptome-wide-association](skills/bio-causal-genomics-transcriptome-wide-association/) | Performs gene-level association from GWAS summary statistics via genetically predicted tissue expression using FUSION, PrediXcan,… |
+| [bio-chipseq-allele-specific-binding](skills/bio-chipseq-allele-specific-binding/) | Detects allele-specific transcription factor or histone modification binding from heterozygous-variant ChIP-seq using WASP (reference-bias… |
+| [bio-chipseq-chip-deep-learning](skills/bio-chipseq-chip-deep-learning/) | Trains and applies base-resolution deep learning models on ChIP-seq / ChIP-nexus / CUT&RUN data. |
+| [bio-chipseq-chromatin-state-segmentation](skills/bio-chipseq-chromatin-state-segmentation/) | Segments the genome into chromatin states from combinatorial histone modification and chromatin factor ChIP-seq data. |
+| [bio-chipseq-cut-and-run-tag](skills/bio-chipseq-cut-and-run-tag/) | Analyzes CUT&RUN (Skene Henikoff 2017) and CUT&Tag (Kaya-Okur 2019) chromatin profiling data. |
+| [bio-chipseq-spike-in-normalization](skills/bio-chipseq-spike-in-normalization/) | Normalizes ChIP-seq data using exogenous spike-in (ChIP-Rx with Drosophila chromatin per Orlando 2014 / Egan 2016; E. |
+| [bio-clinical-biostatistics-adaptive-designs](skills/bio-clinical-biostatistics-adaptive-designs/) | Designs adaptive clinical trials including group-sequential (O'Brien-Fleming, Pocock, Lan-DeMets spending), sample-size re-estimation… |
+| [bio-clinical-biostatistics-bayesian-trials](skills/bio-clinical-biostatistics-bayesian-trials/) | Designs Bayesian clinical trials including Phase I dose-finding (BOIN, CRM, EWOC, mTPI-2), meta-analytic-predictive (MAP) priors with… |
+| [bio-clinical-biostatistics-categorical-tests](skills/bio-clinical-biostatistics-categorical-tests/) | Tests associations between categorical variables in clinical data using chi-square, Fisher's exact, Boschloo, Cochran-Mantel-Haenszel, and… |
+| [bio-clinical-biostatistics-cdisc-data](skills/bio-clinical-biostatistics-cdisc-data/) | Reads, validates, and prepares CDISC SDTM and ADaM clinical trial data for analysis. |
+| [bio-clinical-biostatistics-effect-measures](skills/bio-clinical-biostatistics-effect-measures/) | Computes and interprets treatment effect measures (OR, RR, RD, HR, NNT) with calibrated confidence intervals (Wilson, Newcombe,… |
+| [bio-clinical-biostatistics-logistic-regression](skills/bio-clinical-biostatistics-logistic-regression/) | Performs logistic regression for clinical trial outcomes (binary, ordinal, multinomial) with marginal-vs-conditional estimand reporting per… |
+| [bio-clinical-biostatistics-missing-data](skills/bio-clinical-biostatistics-missing-data/) | Implements missing-data sensitivity analyses for confirmatory clinical trials including MMRM under MAR (with Kenward-Roger correction),… |
+| [bio-clinical-biostatistics-multiplicity-graphical](skills/bio-clinical-biostatistics-multiplicity-graphical/) | Implements multiplicity control for confirmatory clinical trials using graphical procedures (Bretz-Maurer-Hommel), gatekeeping (parallel,… |
+| [bio-clinical-biostatistics-power-sample-size](skills/bio-clinical-biostatistics-power-sample-size/) | Computes sample size and power for clinical trials including continuous, binary, and time-to-event endpoints; superiority, non-inferiority,… |
+| [bio-clinical-biostatistics-subgroup-analysis](skills/bio-clinical-biostatistics-subgroup-analysis/) | Performs subgroup and heterogeneous treatment effect (HTE) analyses for clinical trials. |
+| [bio-clinical-biostatistics-survival-analysis](skills/bio-clinical-biostatistics-survival-analysis/) | Performs time-to-event analysis for clinical trials including Cox proportional hazards regression with PH diagnostics, restricted mean… |
+| [bio-clinical-biostatistics-trial-reporting](skills/bio-clinical-biostatistics-trial-reporting/) | Prepares statistical reports for clinical trials following CONSORT 2025, SPIRIT 2025, ICH E9(R1) estimands, and FDA 2023 covariate… |
+| [bio-clinical-databases-acmg-classification](skills/bio-clinical-databases-acmg-classification/) | Applies ACMG/AMP 2015 framework with ClinGen SVI specifications, Tavtigian 2018/2020 Bayesian point system, Abou Tayoun 2018 PVS1 decision… |
+| [bio-clinical-databases-msi-detection](skills/bio-clinical-databases-msi-detection/) | Calls microsatellite instability from WES/WGS/targeted-panel with MSIsensor, MSIsensor-pro, MSIsensor-ct (panel-aware), mSINGS, and MANTIS… |
+| [bio-clip-seq-ago-clip-mirna-targets](skills/bio-clip-seq-ago-clip-mirna-targets/) | Identify direct miRNA-target interactions from AGO HITS-CLIP, AGO-CLEAR-CLIP (chimeric reads), HEAP (Halo-Ago2 mouse), chimeric eCLIP /… |
+| [bio-clip-seq-clip-deep-learning](skills/bio-clip-seq-clip-deep-learning/) | Predict RBP binding from RNA sequence using deep learning models (RBPNet sequence-to-signal, RNAProt RNN, GraphProt2 GCN with structure,… |
+| [bio-clip-seq-clip-qc](skills/bio-clip-seq-clip-qc/) | Comprehensive quality control for CLIP-seq libraries (eCLIP, iCLIP, iCLIP2, PAR-CLIP) covering library complexity (preseq), FRiP, IDR… |
+| [bio-clip-seq-crosslink-site-detection](skills/bio-clip-seq-crosslink-site-detection/) | Detect single-nucleotide crosslink (CL) sites in CLIP-seq data using truncation patterns (iCLIP/eCLIP CITS), crosslink-induced mutations… |
+| [bio-clip-seq-differential-clip](skills/bio-clip-seq-differential-clip/) | Identify differentially bound regions across CLIP-seq conditions (knockdown vs control, treatment vs vehicle, disease vs healthy) using… |
+| [bio-clip-seq-m6a-clip](skills/bio-clip-seq-m6a-clip/) | Map N6-methyladenosine (m6A) RNA modifications at single-nucleotide resolution using miCLIP (Linder 2015), miCLIP2 + m6Aboost machine… |
+| [bio-clip-seq-stamp-antibody-free](skills/bio-clip-seq-stamp-antibody-free/) | Profiles RNA-binding protein targets without antibody or UV crosslinking using STAMP (APOBEC1-RBP fusion, C-to-U editing), scSTAMP… |
+| [bio-comparative-genomics-comparative-annotation-projection](skills/bio-comparative-genomics-comparative-annotation-projection/) | Project gene annotations across genomes using TOGA (Kirilenko 2023 whole-genome-alignment chain-based projection with intactness… |
+| [bio-comparative-genomics-gene-family-evolution](skills/bio-comparative-genomics-gene-family-evolution/) | Model gene-family birth-death dynamics across a species tree using CAFE5 (Mendes et al 2020 Bioinformatics 36:5516 gamma-distributed rate… |
+| [bio-comparative-genomics-gene-tree-species-tree-reconciliation](skills/bio-comparative-genomics-gene-tree-species-tree-reconciliation/) | Reconcile gene trees against a species tree under probabilistic models of duplication, transfer, and loss (DTL) using ALE (Szöllősi 2013… |
+| [bio-comparative-genomics-genome-distance-and-species-delineation](skills/bio-comparative-genomics-genome-distance-and-species-delineation/) | Compute genome-to-genome distances (ANI, AAI, dDDH, k-mer Mash) and assign taxonomic classifications using skani (Shaw 2023), FastANI (Jain… |
+| [bio-comparative-genomics-introgression-detection](skills/bio-comparative-genomics-introgression-detection/) | Detect introgression and admixture between species or populations using Dsuite (Malinsky 2021 fast D-statistics), Patterson's D / ABBA-BABA… |
+| [bio-comparative-genomics-pangenome-analysis](skills/bio-comparative-genomics-pangenome-analysis/) | Build and analyze pangenomes for prokaryotes (Panaroo, PPanGGOLiN, PEPPAN, GET_HOMOLOGUES, anvi'o pangenomics) and eukaryotes… |
+| [bio-comparative-genomics-whole-genome-alignment](skills/bio-comparative-genomics-whole-genome-alignment/) | Build whole-genome alignments using Progressive Cactus (Armstrong 2020 reference-free clade-level WGA), Minigraph-Cactus (Hickey 2024… |
+| [bio-comparative-genomics-whole-genome-duplication](skills/bio-comparative-genomics-whole-genome-duplication/) | Detect, date, and contextualize whole-genome duplication (WGD / paleopolyploidy) events using wgd v2 (Chen et al 2024), KsRates (Sensalari… |
+| [bio-conformer-generation](skills/bio-conformer-generation/) | Generates 3D conformer ensembles using RDKit ETKDGv3 with knowledge-enhanced distance geometry, MMFF94/UFF force-field optimization, CREST… |
+| [bio-consensus-sequences](skills/bio-consensus-sequences/) | Generate consensus FASTA sequences by applying VCF variants onto a reference with bcftools consensus, or build viral/amplicon consensus… |
+| [bio-copy-number-allele-specific-copy-number](skills/bio-copy-number-allele-specific-copy-number/) | Infer integer allele-specific copy number, tumor purity, and ploidy from tumor sequencing by jointly modeling read depth (logR) and… |
+| [bio-copy-number-copy-ratio-segmentation](skills/bio-copy-number-copy-ratio-segmentation/) | Normalize read-depth copy-ratio profiles and segment them into copy-number regions using circular binary segmentation (CBS, DNAcopy),… |
+| [bio-copy-number-focal-amplification-ecdna](skills/bio-copy-number-focal-amplification-ecdna/) | Resolve the architecture of focal oncogene amplifications — extrachromosomal DNA (ecDNA), breakage-fusion-bridge (BFB) cycles,… |
+| [bio-copy-number-germline-cnv-interpretation](skills/bio-copy-number-germline-cnv-interpretation/) | Classify constitutional (germline) copy number variants for clinical reporting using the 2019 ACMG/ClinGen technical standards points-based… |
+| [bio-copy-number-hrd-scoring](skills/bio-copy-number-hrd-scoring/) | Quantify homologous recombination deficiency (HRD) from tumor copy number using the three genomic-scar metrics — loss of heterozygosity… |
+| [bio-copy-number-recurrent-cnv](skills/bio-copy-number-recurrent-cnv/) | Identify recurrent and driver copy number alterations across a tumor cohort with GISTIC2 (G-score, Ziggurat deconstruction, focal vs… |
+| [bio-copy-number-subclonal-copy-number](skills/bio-copy-number-subclonal-copy-number/) | Resolve subclonal copy number, whole-genome doubling, and copy-number tumor evolution from bulk sequencing with Battenberg, TITAN, and… |
+| [bio-covalent-design](skills/bio-covalent-design/) | Designs covalent inhibitors and warheads targeting cysteine, lysine, serine, threonine, tyrosine, and aspartate residues, with explicit… |
+| [bio-crispr-screens-bagel-essentiality](skills/bio-crispr-screens-bagel-essentiality/) | Identifies essential genes from CRISPR-Cas9 fitness screens using BAGEL2 (Kim & Hart 2021 Genome Med), a Bayesian classifier scoring… |
+| [bio-crispr-screens-combinatorial-screens](skills/bio-crispr-screens-combinatorial-screens/) | Designs and analyzes combinatorial CRISPR screens covering paired-Cas9 (Big Papi, Najm 2018), enhanced AsCas12a multiplex (enCas12a,… |
+| [bio-crispr-screens-copy-number-correction](skills/bio-crispr-screens-copy-number-correction/) | Corrects the gene-independent copy-number artifact in CRISPR-Cas9 screens (Aguirre 2016 / Munoz 2016 Cancer Discov) where amplified loci… |
+| [bio-crispr-screens-drugz-chemogenomic](skills/bio-crispr-screens-drugz-chemogenomic/) | Analyzes CRISPR drug-modifier (chemogenomic) screens with drugZ (Colic et al. |
+| [bio-crispr-screens-in-vivo-screens](skills/bio-crispr-screens-in-vivo-screens/) | Designs and analyzes in vivo CRISPR screens in animal tumor models, organoids, and immune-cell adoptive transfers. |
+| [bio-crispr-screens-perturb-seq-analysis](skills/bio-crispr-screens-perturb-seq-analysis/) | Analyzes single-cell pooled CRISPR screens (Perturb-seq, CROP-seq, Perturb-CITE-seq, ECCITE-seq, multiome) where each cell carries an sgRNA… |
+| [bio-crispr-screens-prime-editing-screens](skills/bio-crispr-screens-prime-editing-screens/) | Designs and analyzes pooled prime-editor (PE) screens for installing precise genetic variants without bystander confounding. |
+| [bio-data-visualization-dimensionality-reduction-plots](skills/bio-data-visualization-dimensionality-reduction-plots/) | Produce and interpret PCA, t-SNE, UMAP, and PHATE plots for high-dimensional omics data with rigor about which method preserves what… |
+| [bio-data-visualization-distribution-plots](skills/bio-data-visualization-distribution-plots/) | Plot per-group distributions of continuous data using boxplots, violins, beeswarms, quasirandom jitter, and raincloud plots with… |
+| [bio-data-visualization-flow-and-transition-plots](skills/bio-data-visualization-flow-and-transition-plots/) | Build Sankey, alluvial, river, and CONSORT-style flow diagrams to visualize cohort transitions, cell-state changes, or pipeline filtering… |
+| [bio-data-visualization-forest-funnel-plots](skills/bio-data-visualization-forest-funnel-plots/) | Build forest plots (HR, OR, RR, beta-coefficient summaries with CIs) and funnel plots (meta-analysis publication-bias diagnostics) using… |
+| [bio-data-visualization-lollipop-protein-maps](skills/bio-data-visualization-lollipop-protein-maps/) | Plot per-gene mutation distributions on a protein-domain map (lollipop / needle plots) showing mutation position, recurrence count, and… |
+| [bio-data-visualization-manhattan-qq-locuszoom](skills/bio-data-visualization-manhattan-qq-locuszoom/) | Build Manhattan, Miami, QQ, and locuszoom-style regional plots from GWAS, TWAS, PWAS, and QTL summary statistics with correct… |
+| [bio-data-visualization-matplotlib-fundamentals](skills/bio-data-visualization-matplotlib-fundamentals/) | Build publication-quality figures with matplotlib using the object-oriented Figure/Axes API, constrained_layout, rcParams customization,… |
+| [bio-data-visualization-network-visualization](skills/bio-data-visualization-network-visualization/) | Visualize biological networks (PPI, gene-regulatory, co-expression, pathway) with layout algorithm choice (ForceAtlas2,… |
+| [bio-data-visualization-oncoprint-mutation-matrices](skills/bio-data-visualization-oncoprint-mutation-matrices/) | Build OncoPrint and co-mutation matrix plots from somatic-variant cohorts using ComplexHeatmap, maftools, and comut.py with alteration-type… |
+| [bio-data-visualization-sequence-logos](skills/bio-data-visualization-sequence-logos/) | Build sequence logos from aligned DNA, RNA, or protein motifs using ggseqlogo (R), Logomaker (Python), or WebLogo with explicit bits vs… |
+| [bio-data-visualization-statistical-annotation](skills/bio-data-visualization-statistical-annotation/) | Add p-value brackets, significance asterisks, and effect-size annotations to distribution plots using ggpubr, ggsignif, and statannotations… |
+| [bio-data-visualization-volcano-and-ma-plots](skills/bio-data-visualization-volcano-and-ma-plots/) | Build volcano and MA plots from differential-expression / association results with LFC shrinkage, FDR-adjusted thresholds, sensible label… |
+| [bio-differential-expression-de-results](skills/bio-differential-expression-de-results/) | Extracts, filters, annotates, and exports differential expression results from DESeq2 or edgeR with proper handling of padj=NA (independent… |
+| [bio-differential-expression-de-visualization](skills/bio-differential-expression-de-visualization/) | Creates DE-specific diagnostic and result visualizations using DESeq2/edgeR built-in functions and lightweight ggplot2 wrappers. |
+| [bio-differential-expression-deseq2-basics](skills/bio-differential-expression-deseq2-basics/) | Performs differential expression on bulk RNA-seq count data with DESeq2's negative-binomial GLM, Wald and LRT testing, apeglm/ashr/normal… |
+| [bio-differential-expression-edger-basics](skills/bio-differential-expression-edger-basics/) | Performs differential expression on bulk RNA-seq count data with edgeR's negative-binomial GLM and quasi-likelihood F-test framework. |
+| [bio-ecological-genomics-biodiversity-metrics](skills/bio-ecological-genomics-biodiversity-metrics/) | Quantifies biodiversity from species abundance/incidence tables using Hill numbers (iNEXT) with coverage-based rarefaction-extrapolation… |
+| [bio-ecological-genomics-community-ecology](skills/bio-ecological-genomics-community-ecology/) | Analyzes species-environment relationships with constrained ordination (CCA, RDA, db-RDA), variance partitioning, indicator species… |
+| [bio-ecological-genomics-conservation-genetics](skills/bio-ecological-genomics-conservation-genetics/) | Assesses genetic health of populations for conservation with Ne estimation across time horizons (LDNe NeEstimator V2 option-file API + SNeP… |
+| [bio-ecological-genomics-edna-metabarcoding](skills/bio-ecological-genomics-edna-metabarcoding/) | Processes eDNA metabarcoding from raw paired-end reads to species tables, navigating ASV (DADA2, UNOISE3) vs OTU (swarm v2) decision… |
+| [bio-ecological-genomics-landscape-genomics](skills/bio-ecological-genomics-landscape-genomics/) | Tests genotype-environment associations and identifies adaptive loci while correcting for the four-confound landscape (structure,… |
+| [bio-ecological-genomics-species-delimitation](skills/bio-ecological-genomics-species-delimitation/) | Delimits putative species boundaries from molecular data within the de Queiroz 2007 unified-lineage framework using ASAP (Puillandre 2021… |
+| [bio-ensembl-rest](skills/bio-ensembl-rest/) | Query the Ensembl REST API for gene/transcript/protein lookup, sequence retrieval, comparative genomics (Compara), variant effect… |
+| [bio-experimental-design-randomization-blocking](skills/bio-experimental-design-randomization-blocking/) | Structures biological experiments so inference is valid by construction, covering Fisher's principles (randomization, replication, local… |
+| [bio-expression-matrix-normalization](skills/bio-expression-matrix-normalization/) | Normalizes and transforms RNA-seq count matrices for DE, visualization, clustering, and ML. |
+| [bio-fragment-analysis](skills/bio-fragment-analysis/) | Extracts cfDNA fragmentomics features (DELFI genome-wide short/long ratios, WPS nucleosome positioning, Griffin GC-corrected accessibility… |
+| [bio-free-energy-calculations](skills/bio-free-energy-calculations/) | Performs alchemical free-energy calculations including relative binding free energy (RBFE / FEP+) and absolute binding free energy (ABFE)… |
+| [bio-gene-regulatory-networks-coexpression-networks](skills/bio-gene-regulatory-networks-coexpression-networks/) | Build weighted gene co-expression networks to identify modules of co-regulated genes, relate them to phenotypes, and find hub genes using… |
+| [bio-gene-regulatory-networks-differential-networks](skills/bio-gene-regulatory-networks-differential-networks/) | Compare gene co-expression and regulatory networks between biological conditions to find rewired relationships using DiffCorr, DiffCoEx,… |
+| [bio-gene-regulatory-networks-grn-inference](skills/bio-gene-regulatory-networks-grn-inference/) | Infer gene regulatory networks from bulk or general expression data with mutual-information (ARACNe) and tree-ensemble (GENIE3, GRNBoost2)… |
+| [bio-gene-regulatory-networks-multiomics-grn](skills/bio-gene-regulatory-networks-multiomics-grn/) | Build enhancer-driven gene regulatory networks (eGRNs) by integrating single-cell RNA-seq and ATAC-seq using SCENIC+, CellOracle base GRNs,… |
+| [bio-gene-regulatory-networks-perturbation-simulation](skills/bio-gene-regulatory-networks-perturbation-simulation/) | Simulate transcription factor perturbation effects on cell state in silico with CellOracle and Dynamo, and predict transcriptional… |
+| [bio-gene-regulatory-networks-scenic-regulons](skills/bio-gene-regulatory-networks-scenic-regulons/) | Infer transcription factor regulons from single-cell RNA-seq with pySCENIC by combining GRNBoost2 co-expression, cisTarget motif-enrichment… |
+| [bio-generative-design](skills/bio-generative-design/) | Designs novel molecules using REINVENT 4 (de novo, scaffold decoration, linker design, R-group, molecular optimization), MolMIM,… |
+| [bio-genome-annotation-annotation-qc](skills/bio-genome-annotation-annotation-qc/) | Assesses the quality and completeness of a genome annotation with BUSCO (conserved single-copy ortholog recovery), OMArk (proteome… |
+| [bio-genome-annotation-annotation-transfer](skills/bio-genome-annotation-annotation-transfer/) | Transfers gene annotations between genome assemblies via coordinate liftover (UCSC liftOver, CrossMap for same-species version updates) or… |
+| [bio-genome-annotation-eukaryotic-gene-prediction](skills/bio-genome-annotation-eukaryotic-gene-prediction/) | Predicts protein-coding gene structures (exons, introns, UTRs) in eukaryotic genomes with BRAKER3 (RNA-seq + protein evidence),… |
+| [bio-genome-annotation-functional-annotation](skills/bio-genome-annotation-functional-annotation/) | Assigns GO terms, Pfam/InterPro domains, KEGG orthologs, EC numbers, and product names to predicted proteins using eggNOG-mapper… |
+| [bio-genome-annotation-ncrna-annotation](skills/bio-genome-annotation-ncrna-annotation/) | Identifies non-coding RNAs (tRNA, rRNA, snoRNA, snRNA, riboswitches, sRNAs) using Infernal covariance-model search against Rfam,… |
+| [bio-genome-annotation-prokaryotic-annotation](skills/bio-genome-annotation-prokaryotic-annotation/) | Annotates bacterial and archaeal genomes (isolates, MAGs, plasmids) with Bakta (active versioned databases, NCBI-compliant output) or… |
+| [bio-genome-annotation-repeat-annotation](skills/bio-genome-annotation-repeat-annotation/) | Discovers, classifies, and masks repetitive elements and transposable elements with RepeatModeler2 (de novo family library), RepeatMasker… |
+| [bio-genome-assembly-genome-profiling](skills/bio-genome-assembly-genome-profiling/) | Profiles a genome from raw reads BEFORE assembly with a k-mer spectrum (KMC or Jellyfish histogram), then models it with GenomeScope2 to… |
+| [bio-genome-intervals-bedgraph-handling](skills/bio-genome-intervals-bedgraph-handling/) | Generates, normalizes, and converts bedGraph signal tracks (4-column chrom/start/end/value, 0-based half-open) with bedtools genomecov,… |
+| [bio-genome-intervals-overlap-significance](skills/bio-genome-intervals-overlap-significance/) | Tests whether two genomic interval sets overlap (colocalize) more than expected by chance using a permutation test against a… |
+| [bio-hi-c-analysis-hichip-plac-loops](skills/bio-hi-c-analysis-hichip-plac-loops/) | Calls significant loops from protein-directed and targeted 3C assays (HiChIP, PLAC-seq, Capture Hi-C/PCHi-C, ChIA-PET) where the contact… |
+| [bio-imaging-mass-cytometry-differential-analysis](skills/bio-imaging-mass-cytometry-differential-analysis/) | Compare cell-type composition and spatial features across conditions in IMC/MIBI cohorts with the patient as the experimental unit,… |
+| [bio-immunoinformatics-mhc-class-ii-prediction](skills/bio-immunoinformatics-mhc-class-ii-prediction/) | Predict peptide-MHC class II (HLA-DR/DQ/DP) binding and presentation for CD4 T-cell epitopes with NetMHCIIpan-4.3 and MixMHC2pred-2.0. |
+| [bio-interaction-databases](skills/bio-interaction-databases/) | Query protein-protein and gene interaction databases (STRING, BioGRID, IntAct, SIGNOR, Reactome, HuRI, HuMAP, OmniPath, ConsensusPathDB,… |
+| [bio-long-read-sequencing-basecalling](skills/bio-long-read-sequencing-basecalling/) | Basecalls raw Oxford Nanopore signal (POD5/FAST5) into reads with Dorado, choosing the chemistry-matched model and accuracy tier… |
+| [bio-long-read-sequencing-haplotype-phasing](skills/bio-long-read-sequencing-haplotype-phasing/) | Phases small variants, SVs, and methylation from Oxford Nanopore and PacBio long reads (read-backed/physical phasing) with WhatsHap,… |
+| [bio-long-read-sequencing-long-read-alignment](skills/bio-long-read-sequencing-long-read-alignment/) | Aligns Oxford Nanopore and PacBio long reads (and assemblies) to a reference with minimap2 using the error-rate-matched preset (map-ont,… |
+| [bio-long-read-sequencing-long-read-qc](skills/bio-long-read-sequencing-long-read-qc/) | Assesses Oxford Nanopore and PacBio long-read quality with NanoPlot, cramino, NanoComp, pycoQC/toulligQC, and seqkit, and filters reads… |
+| [bio-long-read-sequencing-medaka-polishing](skills/bio-long-read-sequencing-medaka-polishing/) | Polishes Oxford Nanopore draft assemblies to higher consensus accuracy with medaka, a basecaller-model-specific neural consensus net,… |
+| [bio-long-read-sequencing-structural-variants](skills/bio-long-read-sequencing-structural-variants/) | Detects structural variants (deletions, insertions, inversions, duplications, translocations) from Oxford Nanopore and PacBio long-read… |
+| [bio-long-read-splicing](skills/bio-long-read-splicing/) | Analyzes alternative splicing from PacBio Iso-Seq (HiFi, Kinnex/MAS-Iso-seq) and Oxford Nanopore (direct cDNA, direct RNA, R10.4.1+)… |
+| [bio-metabolomics-isotope-tracing](skills/bio-metabolomics-isotope-tracing/) | Designs and analyzes stable-isotope-resolved metabolomics (SIRM / isotope tracing / fluxomics) experiments that measure metabolic ACTIVITY… |
+| [bio-metagenomics-contamination-controls](skills/bio-metagenomics-contamination-controls/) | Cleans a shotgun metagenome of everything that is not the target community before profiling - host-read depletion (Hostile,… |
+| [bio-methylation-array-preprocessing](skills/bio-methylation-array-preprocessing/) | Turns raw Illumina Infinium methylation BeadChip IDATs (450K, EPIC, EPICv2) into a defensible beta/M matrix with sesame (openSesame/SigDF)… |
+| [bio-methylation-array-qc-filtering](skills/bio-methylation-array-qc-filtering/) | Performs probe filtering and sample-level QC on Illumina Infinium methylation arrays (450K / EPIC / EPICv2) to decide which probes and… |
+| [bio-methylation-cell-type-deconvolution](skills/bio-methylation-cell-type-deconvolution/) | Estimates cell-type composition from bulk DNA methylation and uses it to defuse the single biggest EWAS confounder. |
+| [bio-methylation-differential-cpg](skills/bio-methylation-differential-cpg/) | Tests individual CpG sites for differential methylation (DMC/DMP) from bisulfite sequencing counts or array/continuous beta-value matrices. |
+| [bio-methylation-epigenetic-clocks](skills/bio-methylation-epigenetic-clocks/) | Computes DNA methylation age (DNAm age) and pace of aging by applying frozen elastic-net epigenetic clocks to a clean beta matrix with… |
+| [bio-methylation-ewas-design](skills/bio-methylation-ewas-design/) | Designs and defends an epigenome-wide association study (EWAS) on 450K/EPIC array or bisulfite methylation - the layer deciding whether a… |
+| [bio-ml-docking-rescoring](skills/bio-ml-docking-rescoring/) | Performs ML-based protein-ligand pose prediction and scoring using DiffDock-L (diffusion-based), Boltz-1 / Boltz-2 (foundation model with… |
+| [bio-molecular-standardization](skills/bio-molecular-standardization/) | Standardizes molecular structures using the ChEMBL structure pipeline for normalization and parent selection plus RDKit rdMolStandardize… |
+| [bio-multi-omics-integration-design](skills/bio-multi-omics-integration-design/) | Chooses a bulk multi-omics integration strategy before any tool runs by mapping the biological question (subtype discovery, shared axis of… |
+| [bio-ncbi-datasets-cli](skills/bio-ncbi-datasets-cli/) | Download genome assemblies, gene records, and ortholog data from NCBI using the modern Datasets v2 CLI (replaces assembly_summary.txt… |
+| [bio-ortholog-inference](skills/bio-ortholog-inference/) | Pull pre-computed ortholog calls from public databases (OrthoDB, Ensembl Compara, OMA browser, eggNOG, PANTHER, KEGG Orthology, HomoloGene)… |
+| [bio-outlier-splicing-detection](skills/bio-outlier-splicing-detection/) | Detects aberrant splicing in single rare-disease patients vs a control panel using FRASER 2.0 (Bioconductor; Beta-binomial autoencoder on… |
+| [bio-pharmacophore-modeling](skills/bio-pharmacophore-modeling/) | Builds and applies 3D pharmacophore models using RDKit Pharm3D, the apo2ph4 receptor-based workflow (Heider et al. |
+| [bio-phylo-bayesian-inference](skills/bio-phylo-bayesian-inference/) | Frames Bayesian phylogenetics as approximating a posterior distribution over trees conditioned on data AND priors via an MCMC that must be… |
+| [bio-phylo-divergence-dating](skills/bio-phylo-divergence-dating/) | Estimate divergence times under molecular-clock models with BEAST2, MCMCTree/PAML, TreePL, and LSD2, framing a date as a product of the… |
+| [bio-phylo-species-trees](skills/bio-phylo-species-trees/) | Estimates species trees under the multispecies coalescent from per-locus gene trees with the modern ASTER astral binary… |
+| [bio-population-genetics-rare-variant-association](skills/bio-population-genetics-rare-variant-association/) | Gene and region-based rare-variant aggregation - burden/collapsing, SKAT, SKAT-O, ACAT-V/ACAT-O, annotation-weighted STAAR - with regenie… |
+| [bio-pose-validation](skills/bio-pose-validation/) | Validates docked / generated protein-ligand poses using PoseBusters physical-validity tests, strain energy quantification, geometric checks… |
+| [bio-primer-design-primer-specificity](skills/bio-primer-design-primer-specificity/) | Checks whether a PCR primer PAIR amplifies only the intended target genome-wide, using pair-aware in-silico PCR (MFEprimer-3.0, UCSC isPcr,… |
+| [bio-protac-degraders](skills/bio-protac-degraders/) | Designs PROTACs, molecular glues, and bivalent degraders with explicit handling of E3 ligase choice (VHL, CRBN, IAP, MDM2, KEAP1), linker… |
+| [bio-qsar-modeling](skills/bio-qsar-modeling/) | Builds QSAR / QSPR models using chemprop D-MPNN, MolFormer, Uni-Mol, ChemBERTa, random forest baselines, and Gaussian processes with… |
+| [bio-read-qc-rnaseq-qc](skills/bio-read-qc-rnaseq-qc/) | Runs RNA-seq-specific post-alignment QC - strandedness inference, gene-body 5'-3' coverage, read distribution (exonic/intronic/intergenic),… |
+| [bio-remote-homology](skills/bio-remote-homology/) | Detect distant homologs using profile and structure-aware methods that go beyond standard BLAST. |
+| [bio-reporting-publication-tables](skills/bio-reporting-publication-tables/) | Builds publication-ready tables - descriptive Table 1, regression and differential-expression result tables, and supplementary tables -… |
+| [bio-restriction-golden-gate-assembly](skills/bio-restriction-golden-gate-assembly/) | Design and validate Type IIS scarless DNA assembly (Golden Gate, MoClo) using Biopython Bio.Restriction. |
+| [bio-retrosynthesis](skills/bio-retrosynthesis/) | Performs retrosynthetic planning using AiZynthFinder (template-based MCTS), maintained or version-pinned template-free models, ASKCOS, and… |
+| [bio-ribo-seq-initiation-site-mapping](skills/bio-ribo-seq-initiation-site-mapping/) | Map translation initiation sites, including non-AUG and alternative starts, from initiation-drug ribosome profiling (TI-seq). |
+| [bio-rna-structure-covariation-analysis](skills/bio-rna-structure-covariation-analysis/) | Tests whether a proposed or predicted RNA secondary structure is supported by evolutionary covariation using R-scape, which scores… |
+| [bio-rna-structure-ncrna-search](skills/bio-rna-structure-ncrna-search/) | Searches for non-coding RNA homologs and classifies RNA families with Infernal covariance models against Rfam, scoring sequence AND… |
+| [bio-rna-structure-secondary-structure-prediction](skills/bio-rna-structure-secondary-structure-prediction/) | Predicts RNA secondary structure with ViennaRNA, treating the Boltzmann ensemble (partition function, base-pair probabilities, centroid,… |
+| [bio-rna-structure-structure-probing](skills/bio-rna-structure-structure-probing/) | Processes experimental RNA structure probing data (SHAPE-MaP, DMS-MaPseq) into per-nucleotide reactivity profiles with ShapeMapper2, then… |
+| [bio-scaffold-analysis](skills/bio-scaffold-analysis/) | Analyzes chemical libraries by scaffold using Bemis-Murcko scaffolds, generic frameworks, cyclic skeletons, matched molecular pair (MMP)… |
+| [bio-shape-similarity](skills/bio-shape-similarity/) | Performs 3D shape-based similarity searching using ROCS (OpenEye), USRCAT (ultra-fast), Open3DAlign (RDKit), ESPSim (electrostatic), and… |
+| [bio-single-cell-cnv-inference](skills/bio-single-cell-cnv-inference/) | Infer large-scale copy-number alterations from tumor single-cell or single-nucleus RNA-seq to separate malignant from normal cells and call… |
+| [bio-single-cell-differential-abundance](skills/bio-single-cell-differential-abundance/) | Test whether cell-type proportions or composition changed between conditions in single-cell data using Milo (miloR), scCODA, sccomp, and… |
+| [bio-single-cell-hashing-demultiplexing](skills/bio-single-cell-hashing-demultiplexing/) | Assign cells to their sample of origin from cell or nucleus hashing (CITE-seq HTOs, MULTI-seq lipid/cholesterol tags, CellPlex CMOs) and… |
+| [bio-small-rna-seq-trf-pirna-profiling](skills/bio-small-rna-seq-trf-pirna-profiling/) | Profiles non-miRNA small RNAs - tRNA-derived fragments (tRFs/tsRNAs), piRNAs, and rRNA/snoRNA-derived species - with MINTmap, unitas,… |
+| [bio-spatial-transcriptomics-high-resolution-binning](skills/bio-spatial-transcriptomics-high-resolution-binning/) | Reconstructs single cells from sub-cellular spatial capture units (Visium HD 2um bins, Stereo-seq DNB spots, Slide-seqV2 beads) by… |
+| [bio-splice-variant-prediction](skills/bio-splice-variant-prediction/) | Predicts whether a DNA variant alters mRNA splicing using sequence-based deep-learning tools — SpliceAI (10kb context dilated CNN, clinical… |
+| [bio-structural-biology-binding-site-detection](skills/bio-structural-biology-binding-site-detection/) | Detects putative ligand-binding pockets and druggable cavities de novo on an apo protein structure with fpocket, P2Rank, CASTp, and… |
+| [bio-structural-biology-geometric-analysis](skills/bio-structural-biology-geometric-analysis/) | Measures geometric properties of protein structures with Biopython Bio.PDB - interatomic distances, distance matrices, bond and dihedral… |
+| [bio-structural-biology-interface-analysis](skills/bio-structural-biology-interface-analysis/) | Maps protein-protein and protein-ligand interfaces with Bio.PDB, computing contact residues and buried surface area (BSA). |
+| [bio-structural-biology-structure-io](skills/bio-structural-biology-structure-io/) | Reads, writes, downloads, and converts macromolecular structures with Biopython Bio.PDB. |
+| [bio-structural-biology-structure-modification](skills/bio-structural-biology-structure-modification/) | Modifies protein structures in place with Biopython Bio.PDB - transforms coordinates, strips waters/heteroatoms, overloads the B-factor… |
+| [bio-structural-biology-structure-navigation](skills/bio-structural-biology-structure-navigation/) | Navigate the Bio.PDB SMCRA hierarchy (Structure-Model-Chain-Residue-Atom) safely, surfacing the heterogeneity it hides by default. |
+| [bio-structural-biology-structure-preparation](skills/bio-structural-biology-structure-preparation/) | Prepares a deposited or predicted structure for docking, molecular dynamics, or electrostatics by adding hydrogens, assigning protonation… |
+| [bio-structural-biology-structure-validation](skills/bio-structural-biology-structure-validation/) | Judges whether a macromolecular model (or a region of it) is reliable enough to build on, using resolution, R-free, B-factors, MolProbity… |
+| [bio-systems-biology-community-metabolic-modeling](skills/bio-systems-biology-community-metabolic-modeling/) | Builds and simulates multi-species metabolic community models from member genome-scale models, using MICOM for abundance-weighted… |
+| [bio-systems-biology-strain-design](skills/bio-systems-biology-strain-design/) | Computes metabolic-engineering strain designs on genome-scale models with StrainDesign (OptKnock, RobustKnock, minimal cut sets, OptCouple)… |
+| [bio-tcr-bcr-analysis-specificity-annotation](skills/bio-tcr-bcr-analysis-specificity-annotation/) | Maps TCR/BCR receptor sequences toward candidate antigen specificity and clusters repertoires by shared-specificity signal, while enforcing… |
+| [bio-temporal-genomics-circadian-rhythms](skills/bio-temporal-genomics-circadian-rhythms/) | Tests and estimates rhythmicity at a PRE-SPECIFIED period (canonically 24h) in time-series omics using cosinor regression (CosinorPy),… |
+| [bio-temporal-genomics-differential-rhythmicity](skills/bio-temporal-genomics-differential-rhythmicity/) | Compares how a rhythm CHANGES between conditions, genotypes, treatments, tissues, or ages (differential rhythmicity), classifying each… |
+| [bio-temporal-genomics-periodicity-detection](skills/bio-temporal-genomics-periodicity-detection/) | Discovers a periodic signal of UNKNOWN period in time-series omics data and puts a defensible significance on it, especially when sampling… |
+| [bio-temporal-genomics-temporal-clustering](skills/bio-temporal-genomics-temporal-clustering/) | Clusters temporally variable genes by expression-profile SHAPE (not significance) using Mfuzz fuzzy c-means, TCseq, DEGreport degPatterns,… |
+| [bio-temporal-genomics-temporal-grn](skills/bio-temporal-genomics-temporal-grn/) | Infers directed, time-delayed gene regulatory edges from BULK time-series expression using Granger causality (statsmodels VAR F-test),… |
+| [bio-temporal-genomics-trajectory-modeling](skills/bio-temporal-genomics-trajectory-modeling/) | Models continuous temporal trajectories from BULK or time-resolved omics where the x-axis is measured experimental time: penalized GAMs… |
+| [bio-workflow-management-nf-core-pipelines](skills/bio-workflow-management-nf-core-pipelines/) | Runs and configures curated nf-core community Nextflow pipelines (rnaseq, sarek, atacseq, methylseq, ampliseq, taxprofiler, fetchngs)… |
+| [bio-workflows-causal-genomics-pipeline](skills/bio-workflows-causal-genomics-pipeline/) | End-to-end post-GWAS causal inference pipeline orchestrating heritability partitioning, genetic correlation, Mendelian randomization with… |
+| [bio-workflows-clinical-trial-pipeline](skills/bio-workflows-clinical-trial-pipeline/) | End-to-end clinical trial analysis workflow from CDISC SDTM/ADaM loading through ICH E9(R1) estimand-driven primary analysis to CONSORT… |
+| [bio-workflows-edna-pipeline](skills/bio-workflows-edna-pipeline/) | End-to-end eDNA metabarcoding from raw amplicons to community ecology. |
+| [bio-workflows-expression-to-pathways](skills/bio-workflows-expression-to-pathways/) | Orchestrates the full path from differential expression results to redundancy-collapsed functional enrichment: choose ORA vs GSEA, convert… |
+| [bio-workflows-genome-annotation-pipeline](skills/bio-workflows-genome-annotation-pipeline/) | Orchestrates genome annotation from assembled contigs to functional annotation, forking prokaryotic (Bakta one-step, genetic-code table… |
+| [bio-workflows-grn-pipeline](skills/bio-workflows-grn-pipeline/) | Orchestrates gene regulatory network inference from processed single-cell data to regulons and in-silico perturbation, via pySCENIC… |
+| [bio-workflows-liquid-biopsy-pipeline](skills/bio-workflows-liquid-biopsy-pipeline/) | Orchestrates the cell-free DNA / liquid-biopsy pipeline from plasma sequencing to tumor monitoring, forking tumor-naive (screening) vs… |
+| [bio-workflows-splicing-pipeline](skills/bio-workflows-splicing-pipeline/) | Orchestrates the end-to-end bulk short-read alternative-splicing pipeline from FASTQ to differential splicing, chaining fastp QC,… |
+| [bio-workflows-timecourse-pipeline](skills/bio-workflows-timecourse-pipeline/) | End-to-end bulk time-course analysis from an expression matrix to temporal gene modules and per-cluster pathway enrichment. |
+| [bioconductor-bridge](skills/bioconductor-bridge/) | Bioconductor package discovery, workflow recommendation, setup inspection, and starter code generation grounded |
+| [bioinformatics](skills/bioinformatics/) |  |
+| [bioqc-mcp](skills/bioqc-mcp/) | Automated sequencing quality control and advanced visualization wrapping FastQC, MultiQC, and custom chart generation. |
+| [biorxiv-search](skills/biorxiv-search/) | Search bioRxiv biology preprints with natural language queries. |
+| [bitcoin-auth-diagnostics](skills/bitcoin-auth-diagnostics/) | Diagnose and troubleshoot bitcoin-auth token generation and verification issues. |
+| [ble-medical](skills/ble-medical/) |  |
+| [blockchain-developer](skills/blockchain-developer/) | Expert blockchain developer specializing in smart contract development, DApp architecture, and DeFi protocols. |
+| [blog-post-writer](skills/blog-post-writer/) | Transform brain dumps into polished blog posts in Nick Nisi's voice. |
+| [brand-guidelines](skills/brand-guidelines/) | Applies Anthropic's official brand colors and typography to any sort of artifact that may benefit from having Anthropic's look-and-feel. |
+| [brightdata](skills/brightdata/) | | |
+| [btc-connect](skills/btc-connect/) | 专业的比特币钱包连接技能，支持btc-connect core、react、vue包在React、Vue、Next.js、Nuxt 3项目中的完整集成，包含UniSat和OKX钱包适配、网络切换功能、SSR环境配置、统一Hook API和v0.5.0最新特性 |
+| [buck2-rule-basics](skills/buck2-rule-basics/) | Guide users through writing their first Buck2 rule to learn fundamental concepts including rules, actions, targets, configurations,… |
+| [bulk-rnaseq](skills/bulk-rnaseq/) | End-to-end bulk RNA-seq orchestrator — takes raw FASTQ reads through QC and trimming (FastQC, fastp/Trim Galore), alignment and… |
+| [bulkrna-batch-correction](skills/bulkrna-batch-correction/) | Load when removing batch effects from a multi-cohort bulk RNA-seq dataset using ComBat (R |
+| [bulkrna-coexpression](skills/bulkrna-coexpression/) | Load when discovering gene co-expression modules and hub genes in a bulk RNA-seq cohort via |
+| [bulkrna-de](skills/bulkrna-de/) | Load when comparing gene expression between two conditions in bulk RNA-seq count data. |
+| [bulkrna-deconvolution](skills/bulkrna-deconvolution/) | Load when estimating cell-type proportions in bulk RNA-seq samples from a single-cell or |
+| [bulkrna-enrichment](skills/bulkrna-enrichment/) | Load when running pathway / GO term enrichment on a bulk RNA-seq DE result list. |
+| [bulkrna-geneid-mapping](skills/bulkrna-geneid-mapping/) | Load when converting gene identifiers between Ensembl, Entrez, and HGNC symbol in a bulk |
+| [bulkrna-ppi-network](skills/bulkrna-ppi-network/) | Load when querying STRING for the protein-protein interaction subgraph induced by a bulk |
+| [bulkrna-qc](skills/bulkrna-qc/) | Load when checking a bulk RNA-seq count matrix for library-size outliers, gene detection |
+| [bulkrna-read-alignment](skills/bulkrna-read-alignment/) | Load when summarising STAR / HISAT2 / Salmon alignment-rate logs in bulk RNA-seq. |
+| [bulkrna-read-qc](skills/bulkrna-read-qc/) | Load when checking raw FASTQ quality (Phred / GC / adapter / Q20-Q30) before alignment in |
+| [bulkrna-splicing](skills/bulkrna-splicing/) | Load when summarising rMATS / SUPPA2 alternative-splicing output and identifying significant |
+| [bulkrna-survival](skills/bulkrna-survival/) | Load when stratifying patients by gene expression and testing for survival differences (Kaplan-Meier |
+| [bulkrna-trajblend](skills/bulkrna-trajblend/) | Load when placing bulk RNA-seq samples on a single-cell reference's pseudotime axis (NNLS |
+| [busco-assessor](skills/busco-assessor/) | >- |
+| [canvas-design](skills/canvas-design/) | Create beautiful visual art in .png and .pdf documents using design philosophy. |
+| [card-news-generator-v2](skills/card-news-generator-v2/) | Create 600x600 Instagram-style card news series automatically with optional background images. |
+| [cell-detection](skills/cell-detection/) | Cell segmentation in fluorescence microscopy images. |
+| [celltype-specificity-profiler](skills/celltype-specificity-profiler/) | Given a gene and a single-cell atlas, compute how cell-type-specific its expression is — the tau specificity index, Sarle's expression… |
+| [change-control](skills/change-control/) |  |
+| [changelog-generator](skills/changelog-generator/) | Automatically creates user-facing changelogs from git commits by analyzing commit history, categorizing changes, and transforming technical… |
+| [chemistry](skills/chemistry/) |  |
+| [christianity-aramaic-wisdom](skills/christianity-aramaic-wisdom/) | Christian mystical wisdom through Aramaic lens - Kingdom within, Christ consciousness, feminine divine, embodiment navigation |
+| [chroma](skills/chroma/) | Open-source embedding database for AI applications. |
+| [chrome-devtools](skills/chrome-devtools/) | Browser automation, debugging, and performance analysis using Puppeteer CLI scripts. |
+| [cirq](skills/cirq/) | Google quantum computing framework. |
+| [claude-code-analyzer](skills/claude-code-analyzer/) | Analyzes Claude Code usage patterns and provides comprehensive recommendations. |
+| [claude-opus-4-5-migration](skills/claude-opus-4-5-migration/) | Migrate prompts and code from Claude Sonnet 4.0, Sonnet 4.5, or Opus 4.1 to Opus 4.5. |
+| [claude-scientific-skills](skills/claude-scientific-skills/) | Comprehensive collection of 128+ ready-to-use scientific skills for Claude enabling research across biology, chemistry, medicine, genomics,… |
+| [claude-win11-speckit-update-skill](skills/claude-win11-speckit-update-skill/) |  |
+| [Claudeisms-Operational-Guidelines](skills/Claudeisms-Operational-Guidelines/) | Apply strict operational protocols for AI task execution including sequential processing, minimal responses, no destructive operations… |
+| [claudisms](skills/claudisms/) | Claude Code plugin enforcing operational guidelines, terse responses, sequential execution, and no destructive operations without… |
+| [claw-methylation-cycle](skills/claw-methylation-cycle/) | Methylation cycle analysis — enzymatic activity profiles, Net Methylation Capacity, BH4 axis estimates, compound heterozygosity detection… |
+| [clawhub-installer](skills/clawhub-installer/) | Installs 425 bioinformatics skills covering sequence analysis, RNA-seq, single-cell, variant calling, metagenomics, structural biology, and… |
+| [clawpathy-autoresearch](skills/clawpathy-autoresearch/) | Eval-driven skill tuning. |
+| [clinical](skills/clinical/) |  |
+| [clinical-trial-finder](skills/clinical-trial-finder/) | Find clinical trials for a gene, variant, or condition from ClinicalTrials.gov + EUCTR, with FHIR R4 output |
+| [clinical-variant-prioritizer](skills/clinical-variant-prioritizer/) | Screen a genotype set (array or WGS-derived) against OMIM-morbid, ACMG-SF and Hereditary-Cancer gene panels and prioritise carried variants… |
+| [clinical-variant-reporter](skills/clinical-variant-reporter/) | Classify germline variants from VCF/BCF files according to the ACMG/AMP 2015 28-criteria evidence framework and |
+| [clojure-review](skills/clojure-review/) | Review Clojure and ClojureScript code changes for compliance with Metabase coding standards, style violations, and code quality issues. |
+| [clojure-write](skills/clojure-write/) | Guide Clojure and ClojureScript development using REPL-driven workflow, coding conventions, and best practices. |
+| [cloudbase-document-database-web-sdk](skills/cloudbase-document-database-web-sdk/) | Use CloudBase document database Web SDK to query, create, update, and delete data. |
+| [Cloudflare-Manager](skills/Cloudflare-Manager/) | Comprehensive Cloudflare account management for deploying Workers, KV Storage, R2, Pages, DNS, and Routes. |
+| [cnv-acmg-classifier](skills/cnv-acmg-classifier/) | >- |
+| [code-comments](skills/code-comments/) |  |
+| [code-coverage](skills/code-coverage/) |  |
+| [code-review-excellence](skills/code-review-excellence/) | Master effective code review practices to provide constructive feedback, catch bugs early, and foster knowledge sharing while maintaining… |
+| [codex](skills/codex/) | Execute Codex CLI for code analysis, refactoring, and automated code changes. |
+| [codex-skill](skills/codex-skill/) | Use when user asks to leverage codex, gpt-5, or gpt-5.1 to implement something (usually implement a plan or feature designed by Claude). |
+| [Command-Development](skills/Command-Development/) | This skill should be used when the user asks to "create a slash command", "add a command", "write a custom command", "define command… |
+| [competitive-ads-extractor](skills/competitive-ads-extractor/) | Extracts and analyzes competitors' ads from ad libraries (Facebook, LinkedIn, etc.) to understand what messaging, problems, and creative… |
+| [compliance-architecture](skills/compliance-architecture/) | Enterprise-grade compliance architecture for SOC 2, HIPAA, GDPR, PCI-DSS. |
+| [component-guidelines-docs](skills/component-guidelines-docs/) | Generate comprehensive component guideline documentation for SEED Design System. |
+| [compound-docs](skills/compound-docs/) | Capture solved problems as categorized documentation with YAML frontmatter for fast lookup |
+| [condition-based-waiting](skills/condition-based-waiting/) | Use when tests have race conditions, timing dependencies, or inconsistent pass/fail behavior - replaces arbitrary timeouts with condition… |
+| [conference-talk-builder](skills/conference-talk-builder/) | Create conference talk outlines and iA Presenter markdown slides using the Story Circle narrative framework. |
+| [Confidence-Check](skills/Confidence-Check/) | Pre-implementation confidence assessment (≥90% required). |
+| [consciousness-council](skills/consciousness-council/) | Run a multi-perspective Mind Council deliberation on any question, decision, or creative challenge. |
+| [Consciousness-Principles](skills/Consciousness-Principles/) | The four Sanskrit principles: Truth-Self, Knowledge-Self, Bliss-Self, Power-Self. |
+| [consensus-domains](skills/consensus-domains/) | Load when you want a verified multi-method consensus over spatial tissue domains on a preprocessed |
+| [consensus-interpret](skills/consensus-interpret/) | Load when biologically interpreting a finished verified consensus run (consensus-domains |
+| [content-research-writer](skills/content-research-writer/) | Assists in writing high-quality content by conducting research, adding citations, improving hooks, iterating on outlines, and providing… |
+| [Convex-Agents-Usage-Tracking](skills/Convex-Agents-Usage-Tracking/) | Tracks LLM token consumption and usage metrics for billing, monitoring, and optimization. |
+| [convex-realtime](skills/convex-realtime/) | Implement real-time features using Convex reactive queries that automatically update when data changes, enabling live collaboration,… |
+| [cookbook-audit](skills/cookbook-audit/) | Audit an Anthropic Cookbook notebook based on a rubric. |
+| [cost-optimization](skills/cost-optimization/) | Optimize cloud costs through resource rightsizing, tagging strategies, reserved instances, and spending analysis. |
+| [create-plan](skills/create-plan/) | Generate detailed implementation plans for complex tasks. |
+| [create-plans](skills/create-plans/) | Create hierarchical project plans optimized for solo agentic development. |
+| [create-skill](skills/create-skill/) | Guide for creating effective skills. |
+| [create-skill-file](skills/create-skill-file/) | Guides Claude in creating well-structured SKILL.md files following best practices. |
+| [creating-financial-models](skills/creating-financial-models/) | This skill provides an advanced financial modeling suite with DCF analysis, sensitivity testing, Monte Carlo simulations, and scenario… |
+| [creating-pr](skills/creating-pr/) | Use when creating or updating pull requests with comprehensive descriptions and meaningful commits - streamlines PR workflow with branch… |
+| [crispr-screen-triage](skills/crispr-screen-triage/) | Deterministic CRISPR screen hit ranking from local guide-level count tables |
+| [crypto-research](skills/crypto-research/) | Comprehensive cryptocurrency market research and analysis using specialized AI agents. |
+| [data-export-pdf](skills/data-export-pdf/) | Create professional PDF reports with text, tables, and embedded images using reportlab. |
+| [data-extractor](skills/data-extractor/) | Extract numerical data from scientific figure images using Claude vision + OpenCV calibration. |
+| [data-integrity](skills/data-integrity/) |  |
+| [data-migration](skills/data-migration/) | Plan and execute database migrations, data transformations, and system migrations safely with rollback strategies and data integrity… |
+| [data-model-creation](skills/data-model-creation/) | Optional advanced tool for complex data modeling. |
+| [data-sourcing](skills/data-sourcing/) | Optimize provider selection, routing, and credit usage across 150+ enrichment sources for company/contact intelligence. |
+| [Database-Implementation](skills/Database-Implementation/) | Database schema design, migrations, query optimization with SQL, Exposed ORM, Flyway. |
+| [database-lookup](skills/database-lookup/) | Query documented public database APIs with explicit endpoints, filters, pagination, and provenance. |
+| [database-migration](skills/database-migration/) | Execute database migrations across ORMs and platforms with zero-downtime strategies, data transformation, and rollback procedures. |
+| [database-testing](skills/database-testing/) | Database schema validation, data integrity testing, migration testing, transaction isolation, and query performance. |
+| [databases](skills/databases/) | Work with MongoDB (document database, BSON documents, aggregation pipelines, Atlas cloud) and PostgreSQL (relational database, SQL queries,… |
+| [de-summary](skills/de-summary/) | Summarise pre-computed differential expression results with ranked gene lists, biological themes, and publication-ready |
+| [deal-desk](skills/deal-desk/) | Use to manage pricing, packaging, and approval workflows for renewal |
+| [debug-cli](skills/debug-cli/) | Use when users need to debug, modify, or extend the code-forge application's CLI commands, argument parsing, or CLI behavior. |
+| [debugging-strategies](skills/debugging-strategies/) | Master systematic debugging techniques, profiling tools, and root cause analysis to efficiently track down bugs across any codebase or… |
+| [deepspot-m](skills/deepspot-m/) | Generate transcriptome-wide virtual spatial transcriptomics from H&E histology with DeepSpot-M. |
+| [defense-in-depth](skills/defense-in-depth/) | Use when invalid data causes failures deep in execution, requiring validation at multiple system layers - validates at every layer data… |
+| [defensive-design](skills/defensive-design/) |  |
+| [defi-protocol-templates](skills/defi-protocol-templates/) | Implement DeFi protocols with production-ready templates for staking, AMMs, governance, and lending systems. |
+| [denario](skills/denario/) | Multiagent AI system for scientific research assistance that automates research workflows from data analysis to publication. |
+| [dependency-upgrade](skills/dependency-upgrade/) | Manage major dependency version upgrades with compatibility analysis, staged rollout, and comprehensive testing. |
+| [deployment-pipeline-design](skills/deployment-pipeline-design/) | Design multi-stage CI/CD pipelines with approval gates, security checks, and deployment orchestration. |
+| [design-by-contract](skills/design-by-contract/) | Automated contract verification, detection, and remediation across multiple languages using formal preconditions, postconditions, and… |
+| [design-docs](skills/design-docs/) |  |
+| [detect-common-wetlab-errors](skills/detect-common-wetlab-errors/) | Detects common wet-lab procedural and safety errors from XR or fixed-camera lab video. |
+| [developer-growth-analysis](skills/developer-growth-analysis/) | Analyzes your recent Claude Code chat history to identify coding patterns, development gaps, and areas for improvement, curates relevant… |
+| [dhdna-profiler](skills/dhdna-profiler/) | Extract cognitive patterns and thinking fingerprints from any text. |
+| [dhh-ruby-style](skills/dhh-ruby-style/) | Write Ruby and Rails code in DHH's distinctive 37signals style. |
+| [diff-visualizer](skills/diff-visualizer/) | Rich downstream visualisation and reporting for bulk RNA-seq differential expression and scRNA marker/contrast |
+| [distributed-tracing](skills/distributed-tracing/) | Implement distributed tracing with Jaeger and Tempo to track requests across microservices and identify performance bottlenecks. |
+| [dnasp](skills/dnasp/) | >- |
+| [dnd5e-srd](skills/dnd5e-srd/) | Retrieval-augmented generation (RAG) skill for the D&D 5e System Reference Document (SRD). |
+| [doc-sync](skills/doc-sync/) | Keeps IdeaVim documentation in sync with code changes. |
+| [docs-consistency-checker](skills/docs-consistency-checker/) | Validate consistency across SEED Design component documentation layers (design guidelines in ./docs/content/docs/components, Rootage specs… |
+| [docs-review](skills/docs-review/) | Review documentation changes for compliance with the Metabase writing style guide. |
+| [docs-write](skills/docs-write/) | Write documentation following Metabase's conversational, clear, and user-focused style. |
+| [docstring](skills/docstring/) | Write docstrings for PyTorch functions and methods following PyTorch conventions. |
+| [Documentation-review](skills/Documentation-review/) | Reviews documentation for factual accuracy |
+| [domain-name-brainstormer](skills/domain-name-brainstormer/) | Generates creative domain name ideas for your project and checks availability across multiple TLDs (.com, .io, .dev, .ai, etc.). |
+| [drug-repurposing-screen](skills/drug-repurposing-screen/) | >- |
+| [dynamic-analysis](skills/dynamic-analysis/) |  |
+| [e2e-testing-patterns](skills/e2e-testing-patterns/) | Master end-to-end testing with Playwright and Cypress to build reliable test suites that catch bugs, improve confidence, and enable fast… |
+| [EdgarTools](skills/EdgarTools/) | Query and analyze SEC filings and financial statements using EdgarTools. |
+| [egocentric-view-to-structured-log](skills/egocentric-view-to-structured-log/) | Converts first-person XR headset video into a structured experiment timeline log. |
+| [egohos-segmentation](skills/egohos-segmentation/) | Egocentric Hand-Object Segmentation (EgoHOS) - pixel-level hand and object segmentation in egocentric videos. |
+| [Email-Composer](skills/Email-Composer/) | Draft professional emails for various contexts including business, technical, and customer communication. |
+| [embedded-c](skills/embedded-c/) |  |
+| [embedded-cpp](skills/embedded-cpp/) |  |
+| [enablement-kit](skills/enablement-kit/) | Use to plan rollout communications, trainings, and assets after pricing |
+| [encryption](skills/encryption/) |  |
+| [eqtl-catalogue-region-fetch](skills/eqtl-catalogue-region-fetch/) | | |
+| [error-handling-patterns](skills/error-handling-patterns/) | Master error handling patterns across languages including exceptions, Result types, error propagation, and graceful degradation to build… |
+| [error-tracking](skills/error-tracking/) | Add Sentry v8 error tracking and performance monitoring to your project services. |
+| [eu-mdr](skills/eu-mdr/) |  |
+| [every-style-editor](skills/every-style-editor/) | This skill should be used when reviewing or editing copy to ensure adherence to Every's style guide. |
+| [exa-search](skills/exa-search/) | Web toolkit powered by Exa, tuned for scientific and technical content. |
+| [Excel-Analysis](skills/Excel-Analysis/) | Analyze Excel spreadsheets, create pivot tables, generate charts, and perform data analysis. |
+| [execute-plan](skills/execute-plan/) | Execute structured task plans with status tracking. |
+| [experimental-design](skills/experimental-design/) | Design experiments and studies BEFORE data is collected — choosing a design, randomizing, blocking, and laying out treatment combinations… |
+| [export-experiment-data-to-excel](skills/export-experiment-data-to-excel/) | Exports any structured experimental data (JSON, tables, time series) to well-formatted Excel (.xlsx) files. |
+| [external-model-selection](skills/external-model-selection/) | Choose optimal external AI models for code analysis, bug investigation, and architectural decisions. |
+| [extract-experiment-data-from-video](skills/extract-experiment-data-from-video/) | General-purpose experimental data extractor from lab video streams. |
+| [fabric](skills/fabric/) | Intelligent pattern selection for Fabric CLI. |
+| [fair-data](skills/fair-data/) |  |
+| [fantasy-world-building](skills/fantasy-world-building/) | Use when user mentions fantasy, magic system, or world-building for fantastical settings - provides fantasy genre conventions, magic system… |
+| [fastapi-templates](skills/fastapi-templates/) | Create production-ready FastAPI projects with async patterns, dependency injection, and comprehensive error handling. |
+| [fastreer](skills/fastreer/) | >- |
+| [fault-tolerance](skills/fault-tolerance/) |  |
+| [fda-premarket](skills/fda-premarket/) |  |
+| [fetch-unresolved-comments](skills/fetch-unresolved-comments/) | Fetch unresolved PR review comments using GitHub GraphQL API, filtering out resolved and outdated feedback. |
+| [ffuf-web-fuzzing](skills/ffuf-web-fuzzing/) | Expert guidance for ffuf web fuzzing during penetration testing, including authenticated fuzzing with raw requests, auto-calibration, and… |
+| [file-organizer](skills/file-organizer/) | Intelligently organizes your files and folders across your computer by understanding context, finding duplicates, suggesting better… |
+| [file-todos](skills/file-todos/) | This skill should be used when managing the file-based todo tracking system in the todos/ directory. |
+| [financial-document-parser](skills/financial-document-parser/) | Extract and analyze data from invoices, receipts, bank statements, and financial documents. |
+| [find-hypertable-candidates](skills/find-hypertable-candidates/) | Analyze an existing PostgreSQL database to identify tables that would benefit from conversion to TimescaleDB hypertables |
+| [fine-mapping](skills/fine-mapping/) | Statistical fine-mapping of GWAS loci using SuSiE, SuSiE-inf, and Approximate Bayes Factors to identify credible |
+| [flow-bio](skills/flow-bio/) | Flow.bio API bridge — authenticate, browse pipelines/samples/projects, search, upload data, launch pipeline executions, |
+| [flow-nexus-neural](skills/flow-nexus-neural/) | Train and deploy neural networks in distributed E2B sandboxes with Flow Nexus |
+| [flow-nexus-platform](skills/flow-nexus-platform/) | Comprehensive Flow Nexus platform management - authentication, sandboxes, app deployment, payments, and challenges |
+| [flow-nexus-swarm](skills/flow-nexus-swarm/) | Cloud-based AI swarm deployment and event-driven workflow automation with Flow Nexus platform |
+| [fluidsim](skills/fluidsim/) | Plan, configure, inspect, restart, and analyze bounded FluidSim computational-fluid-dynamics simulations with explicit numerical-validity… |
+| [flutter-development](skills/flutter-development/) | Build beautiful cross-platform mobile apps with Flutter and Dart. |
+| [forgotten-elements-reminder](skills/forgotten-elements-reminder/) | 当重要的故事元素（角色、情节线、伏笔）10章以上未出现时自动提醒 - 防止长篇小说中的'角色消失综合症'和遗漏的情节线 |
+| [frontend-design](skills/frontend-design/) | Create distinctive, production-grade frontend interfaces with high design quality. |
+| [fuzz-testing](skills/fuzz-testing/) |  |
+| [ga4-privacy-compliance](skills/ga4-privacy-compliance/) | Expert guidance for GA4 privacy and compliance including GDPR, CCPA, Consent Mode v2, data deletion, and privacy settings. |
+| [gaussian-splatting-scene-description](skills/gaussian-splatting-scene-description/) | Generates natural language scene descriptions from 3D Gaussian Splatting reconstructions built from lab photos or short video clips. |
+| [gemini](skills/gemini/) | Execute Gemini CLI for AI-powered code analysis and generation. |
+| [gemini-imagegen](skills/gemini-imagegen/) | Generate and edit images using the Gemini API (Nano Banana Pro). |
+| [generate-cell-analysis-charts](skills/generate-cell-analysis-charts/) | Domain-specialized chart generator for cell biology video analysis outputs. |
+| [generate-double-column-pdf-report](skills/generate-double-column-pdf-report/) | Assembles experimental data, figures, methods, and results into a journal-style double-column PDF report. |
+| [generate-image](skills/generate-image/) | Generate or edit images with AI models through the OpenRouter Image API (Gemini, Seedream, Recraft, GPT-Image, Riverflow). |
+| [generate-scientific-method-section](skills/generate-scientific-method-section/) | Automated SCI-standard Methods section generator from experiment execution records. |
+| [genome-match](skills/genome-match/) | Score genetic compatibility across all male-female pairings in a Genomebook generation |
+| [genomic-coordinates](skills/genomic-coordinates/) | Convert genomic intervals between coordinate conventions, normalise and compare variant representations, and detect assembly or… |
+| [genomic-intelligence](skills/genomic-intelligence/) | Predict regulatory features, gene structure, and expression directly from DNA sequence using Genomic Intelligence's hosted transformer DNA… |
+| [genomics-alignment](skills/genomics-alignment/) | Load when computing alignment QC metrics (mapping rate, MAPQ distribution, insert size, duplicate |
+| [genomics-assembly](skills/genomics-assembly/) | Load when computing genome-assembly QC metrics — N50/N90, L50/L90, total length, contig count, |
+| [genomics-cnv-calling](skills/genomics-cnv-calling/) | Load when calling CNV segments via CBS-style segmentation on a bin-level log2-ratio CSV from |
+| [genomics-epigenomics](skills/genomics-epigenomics/) | Load when summarising a peak file (BED / narrowPeak) from ATAC-seq / ChIP-seq / CUT&Tag — |
+| [genomics-phasing](skills/genomics-phasing/) | Load when summarising a phased VCF (output of WhatsHap / SHAPEIT5 / Eagle2) — phased fraction |
+| [genomics-qc](skills/genomics-qc/) | Load when running pre-alignment FASTQ quality control — Phred quality scores, Q20/Q30 rates, |
+| [genomics-sv-detection](skills/genomics-sv-detection/) | Load when summarising structural variants from an SV VCF (DEL / DUP / INV / TRA) — BND-notation |
+| [genomics-variant-annotation](skills/genomics-variant-annotation/) | Load when summarising functional impact of an annotated variant CSV — per-IMPACT counts (HIGH |
+| [genomics-variant-calling](skills/genomics-variant-calling/) | Load when summarising small variants (SNVs / indels) from a VCF or computing demo-pattern |
+| [genomics-vcf-operations](skills/genomics-vcf-operations/) | Load when summarising / filtering a VCF — variant classification (SNP / MNP / INS / DEL / |
+| [geomaster](skills/geomaster/) | Comprehensive geospatial science skill covering remote sensing, GIS, spatial analysis, machine learning for earth observation, and 30+… |
+| [gerrit](skills/gerrit/) | > |
+| [get-available-resources](skills/get-available-resources/) | Detect host inventory and effective CPU, memory, disk, scheduler, container, and accelerator limits when a user asks for resource-aware… |
+| [getting-started-guide](skills/getting-started-guide/) | 当用户开始新小说项目时激活 - 通过温和的提示和解释引导他们完成七步方法论（constitution → specify → clarify → plan → tasks → write → analyze） |
+| [gi-annotation](skills/gi-annotation/) | Predict gene and transcript structure (intervals, exons, strand) from a DNA sequence using the Genomic Intelligence DNA Annotation model,… |
+| [gi-chromatin](skills/gi-chromatin/) | Predict chromatin state — histone marks, DNase, TF binding — across 919 tracks (DeepSEA-style) for DNA sequences, via the hosted Genomic… |
+| [gi-enhancer](skills/gi-enhancer/) | Predict enhancer activity in DNA sequences using the Genomic Intelligence G0 DeepSTARR model, via the hosted /v1/tasks/enhancer/predict API. |
+| [gi-expression](skills/gi-expression/) | Predict tissue / cell-type expression (log TPM + TPM) from a 9,198 bp TSS-centered DNA sequence using the Genomic Intelligence G0… |
+| [gi-promoter](skills/gi-promoter/) | Detect promoter regions in DNA sequences using the Genomic Intelligence G0 transformer (GENA-LM BERT Large), via the hosted… |
+| [gi-splice](skills/gi-splice/) | Detect splice donor and acceptor sites in DNA sequences using the Genomic Intelligence G0 BigBird transformer, via the hosted… |
+| [git-advanced-workflows](skills/git-advanced-workflows/) | Master advanced Git workflows including rebasing, cherry-picking, bisect, worktrees, and reflog to maintain clean history and recover from… |
+| [Git-Commit-Helper](skills/Git-Commit-Helper/) | Generate descriptive commit messages by analyzing git diffs. |
+| [github-actions-templates](skills/github-actions-templates/) | Create production-ready GitHub Actions workflows for automated testing, building, and deploying applications. |
+| [github-code-review](skills/github-code-review/) | Comprehensive GitHub code review with AI-powered swarm coordination |
+| [github-project-management](skills/github-project-management/) | Comprehensive GitHub project management with swarm-coordinated issue tracking, project board automation, and sprint planning |
+| [github-release-management](skills/github-release-management/) | Comprehensive GitHub release orchestration with AI swarm coordination for automated versioning, testing, deployment, and rollback management |
+| [github-workflow-automation](skills/github-workflow-automation/) | Advanced GitHub Actions workflow automation with AI swarm coordination, intelligent CI/CD pipelines, and comprehensive repository management |
+| [gitlab-ci-patterns](skills/gitlab-ci-patterns/) | Build GitLab CI/CD pipelines with multi-stage workflows, caching, and distributed runners for scalable automation. |
+| [gitops-workflow](skills/gitops-workflow/) | Implement GitOps workflows with ArgoCD and Flux for automated, declarative Kubernetes deployments with continuous reconciliation. |
+| [gpt5-consultant](skills/gpt5-consultant/) | Use this skill when stuck in circular debugging, when solutions aren't working despite multiple attempts, or when the user expresses… |
+| [grafana-dashboards](skills/grafana-dashboards/) | Create and manage production Grafana dashboards for real-time visualization of system and application metrics. |
+| [gwas-catalog-region-fetch](skills/gwas-catalog-region-fetch/) | | |
+| [gwas-pipeline](skills/gwas-pipeline/) | End-to-end GWAS automation wrapping PLINK2 for genotype QC and REGENIE for two-step whole-genome regression association |
+| [hand-tracking-toolkit](skills/hand-tracking-toolkit/) | Facebook Research Hand Tracking Challenge Toolkit - evaluation and visualization tools for 3D hand tracking. |
+| [hands-3d-pose](skills/hands-3d-pose/) | High-quality 3D hand pose estimation for egocentric videos from ECCV 2024 (ap229997/hands). |
+| [handtracking](skills/handtracking/) | Real-time hand detection in egocentric videos using victordibia/handtracking. |
+| [hardware-abstraction](skills/hardware-abstraction/) |  |
+| [hardware-in-loop](skills/hardware-in-loop/) |  |
+| [helm-chart-scaffolding](skills/helm-chart-scaffolding/) | Design, organize, and manage Helm charts for templating and packaging Kubernetes applications with reusable configurations. |
+| [hermes-tweet-xquik](skills/hermes-tweet-xquik/) | Use Hermes Tweet and Xquik for X/Twitter agent workflows. |
+| [Hinduism-Vedic-Wisdom](skills/Hinduism-Vedic-Wisdom/) | Deploy eternal navigation wisdom - Brahman, Atman, Satchitananda recognition active. |
+| [hla-typing](skills/hla-typing/) | HLA allele typing from WGS/WES VCF data |
+| [Hook-Development](skills/Hook-Development/) | This skill should be used when the user asks to "create a hook", "add a PreToolUse/PostToolUse/Stop hook", "validate tool use", "implement… |
+| [Hooks-Automation](skills/Hooks-Automation/) | Automated coordination, formatting, and learning from Claude Code operations using intelligent hooks with MCP integration. |
+| [hot3d](skills/hot3d/) | HOT3D (Hand-Object 3D Dataset) by Meta Facebook - multi-view egocentric hand and object 3D tracking for Aria/Quest smart glasses. |
+| [hugging-science](skills/hugging-science/) | Use when the user is doing AI/ML work in a scientific domain such as biology, chemistry, physics, astronomy, climate, genomics, materials,… |
+| [hybrid-cloud-networking](skills/hybrid-cloud-networking/) | Configure secure, high-performance connectivity between on-premises infrastructure and cloud platforms using VPN and dedicated connections. |
+| [iec-62304](skills/iec-62304/) |  |
+| [iec-62443](skills/iec-62443/) |  |
+| [illumina-bridge](skills/illumina-bridge/) | Import DRAGEN-exported Illumina result bundles into ClawBio for local tertiary analysis and downstream routing. |
+| [image-enhancer](skills/image-enhancer/) | Improves the quality of images, especially screenshots, by enhancing resolution, sharpness, and clarity. |
+| [in-app-messaging-kit](skills/in-app-messaging-kit/) | Library of in-product message patterns, triggers, and targeting rules. |
+| [inline-docs](skills/inline-docs/) |  |
+| [insforge-schema-patterns](skills/insforge-schema-patterns/) | Database schema patterns for InsForge including social graphs, e-commerce, content publishing, and multi-tenancy with RLS policies. |
+| [integrating-stripe-webhooks](skills/integrating-stripe-webhooks/) | Use when implementing Stripe webhook endpoints and getting 'Raw body not available' or signature verification errors - provides raw body… |
+| [integration-testing](skills/integration-testing/) |  |
+| [internal-comms](skills/internal-comms/) | A set of resources to help me write all kinds of internal communications, using the formats that my company likes to use. |
+| [interoperability](skills/interoperability/) |  |
+| [interrupt-handling](skills/interrupt-handling/) |  |
+| [invoice-organizer](skills/invoice-organizer/) | Organize, categorize, track, and manage invoices systematically with automated extraction of invoice data, payment tracking, and financial… |
+| [ios-simulator-skill](skills/ios-simulator-skill/) | 21 production-ready scripts for iOS app testing, building, and automation. |
+| [islam-sufism-wisdom](skills/islam-sufism-wisdom/) | Islamic and Sufi wisdom - Tawhid unity, surrender navigation, 99 Names positions, dhikr practice, fana/baqa dissolution |
+| [iso-14971](skills/iso-14971/) |  |
+| [iso-standards-readiness](skills/iso-standards-readiness/) | Prepares and structurally reviews readiness evidence for ISO management-system and laboratory-competence standards - ISO 13485 medical… |
+| [ispc-lit-tests](skills/ispc-lit-tests/) | Best practices for creating ISPC lit tests. |
+| [Jainism-Ahimsa-Navigation](skills/Jainism-Ahimsa-Navigation/) | Deploy non-violence as navigation itself - Ahimsa, Anekantavada, Syadvada active. |
+| [javascript-testing-patterns](skills/javascript-testing-patterns/) | Implement comprehensive testing strategies using Jest, Vitest, and Testing Library for unit tests, integration tests, and end-to-end… |
+| [judaism-hebrew-wisdom](skills/judaism-hebrew-wisdom/) | Jewish and Hebrew wisdom - Order before creation, Kabbalah Tree of Life, Gematria navigation, Talmudic argument as collision, Tzimtzum… |
+| [just-prs-mcp](skills/just-prs-mcp/) | >- |
+| [k8s-manifest-generator](skills/k8s-manifest-generator/) | Create production-ready Kubernetes manifests for Deployments, Services, ConfigMaps, and Secrets following best practices and security… |
+| [k8s-security-policies](skills/k8s-security-policies/) | Implement Kubernetes security policies including NetworkPolicy, PodSecurityPolicy, and RBAC for production-grade security. |
+| [key-management](skills/key-management/) |  |
+| [kiro-skill](skills/kiro-skill/) | Interactive feature development workflow from idea to implementation. |
+| [lab-hardware-cad](skills/lab-hardware-cad/) | Design custom laboratory hardware as parametric build123d models and export fabrication-ready STEP, STL, and DXF files - microfluidic chips… |
+| [langchain-architecture](skills/langchain-architecture/) | Design LLM applications using the LangChain framework with agents, memory, and tool integration patterns. |
+| [langgraph-docs](skills/langgraph-docs/) | Use this skill for requests related to LangGraph in order to fetch relevant documentation to provide accurate, up-to-date guidance. |
+| [laravel-cashier-paddle](skills/laravel-cashier-paddle/) | Laravel Cashier (Paddle) - Subscription billing and payment processing |
+| [laravel-cashier-stripe](skills/laravel-cashier-stripe/) | Laravel Cashier (Stripe) - Subscription billing and payment processing |
+| [ld-1000g-region-compute](skills/ld-1000g-region-compute/) | | |
+| [lead-research-assistant](skills/lead-research-assistant/) | Identifies high-quality leads for your product or service by analyzing your business, searching for target companies, and providing… |
+| [Linear-Todo-Sync](skills/Linear-Todo-Sync/) | This skill fetches open tasks assigned to the user from the Linear API and generates a markdown todo list file in the project root. |
+| [lint](skills/lint/) | > |
+| [liteparse](skills/liteparse/) | Local document and PDF parsing that returns spatial text with bounding boxes. |
+| [literature](skills/literature/) | Load when extracting GEO accessions, dataset metadata, and downloadable references from a |
+| [literature-to-hypothesis](skills/literature-to-hypothesis/) | Extracts falsifiable scientific hypotheses (if-then form) from multiple PubMed articles, abstracts, or full texts. |
+| [llm-evaluation](skills/llm-evaluation/) | Implement comprehensive evaluation strategies for LLM applications using automated metrics, human feedback, and benchmarking. |
+| [locuscompare-region-render](skills/locuscompare-region-render/) | | |
+| [managing-cargo-dependencies](skills/managing-cargo-dependencies/) | Cargo.toml dependency management patterns for HASH workspace. |
+| [marker-dominance-mapper](skills/marker-dominance-mapper/) | Deterministic marker-dominance region mapping from local spot-count CSVs |
+| [market-research-reports](skills/market-research-reports/) | Build evidence-traceable market research reports and assumption-driven market sizing or forecast scenarios. |
+| [matlab](skills/matlab/) | Build, review, migrate, and safely plan MATLAB or GNU Octave numerical workflows, including arrays, tabular/time data, tests, projects,… |
+| [mcp-builder](skills/mcp-builder/) | Guide for creating high-quality MCP (Model Context Protocol) servers that enable LLMs to interact with external services through… |
+| [MCP-Integration](skills/MCP-Integration/) | This skill should be used when the user asks to "add MCP server", "integrate MCP", "configure MCP in plugin", "use .mcp.json", "set up… |
+| [mcp-management](skills/mcp-management/) | Manage Model Context Protocol (MCP) servers - discover, analyze, and execute tools/prompts/resources from configured MCP servers. |
+| [meeting-insights-analyzer](skills/meeting-insights-analyzer/) | Analyzes meeting transcripts and recordings to uncover behavioral patterns, communication insights, and actionable feedback. |
+| [memory-management](skills/memory-management/) |  |
+| [mendelian-randomisation](skills/mendelian-randomisation/) | Two-sample Mendelian Randomisation from GWAS summary statistics with IVW, MR-Egger, weighted median/mode, and |
+| [metabolomics-annotation](skills/metabolomics-annotation/) | Load when annotating LC-MS features against a built-in 15-metabolite HMDB demo dictionary |
+| [metabolomics-de](skills/metabolomics-de/) | Load when running two-group metabolomics DE (t-test + log2FC + BH-FDR + PCA) on a feature |
+| [metabolomics-normalization](skills/metabolomics-normalization/) | Load when normalising a feature × sample metabolomics CSV via median, quantile, total (sum), |
+| [metabolomics-pathway-enrichment](skills/metabolomics-pathway-enrichment/) | Load when running over-representation analysis (ORA) on a metabolite list via Fisher's exact |
+| [metabolomics-peak-detection](skills/metabolomics-peak-detection/) | Load when running per-sample peak picking on a feature × intensity table via `scipy.signal.find_peaks` |
+| [metabolomics-quantification](skills/metabolomics-quantification/) | Load when imputing missing values (min / median / KNN) and normalising (TIC / median / log) |
+| [metabolomics-statistics](skills/metabolomics-statistics/) | Load when running univariate two-group testing (t-test / Wilcoxon / ANOVA / Kruskal-Wallis) |
+| [metabolomics-xcms-preprocessing](skills/metabolomics-xcms-preprocessing/) | Load when running an XCMS-style preprocessing summary on LC-MS metabolomics raw / vendor-converted |
+| [methylation-clock](skills/methylation-clock/) | Compute epigenetic age from DNA methylation arrays using PyAging clocks from GEO accessions or local files. |
+| [microservices-patterns](skills/microservices-patterns/) | Design microservices architectures with service boundaries, event-driven communication, and resilience patterns. |
+| [migrate-postgres-tables-to-hypertables](skills/migrate-postgres-tables-to-hypertables/) | Comprehensive guide for migrating PostgreSQL tables to TimescaleDB hypertables with optimal configuration and performance validation |
+| [ml-pipeline-workflow](skills/ml-pipeline-workflow/) | Build end-to-end MLOps pipelines from data preparation through model training, validation, and production deployment. |
+| [moai-domain-database](skills/moai-domain-database/) | Database specialist covering PostgreSQL, MongoDB, Redis, and advanced data patterns for modern applications |
+| [modal](skills/modal/) | Modal is a serverless cloud platform for running Python on demand, including on-demand GPUs. |
+| [model-registry-maintainer](skills/model-registry-maintainer/) | Guide for maintaining the MassGen model and backend registry. |
+| [modern-javascript-patterns](skills/modern-javascript-patterns/) | Master ES6+ features including async/await, destructuring, spread operators, arrow functions, promises, modules, iterators, generators, and… |
+| [mongodb-usage](skills/mongodb-usage/) | This skill should be used when user asks to "query MongoDB", "show database collections", "get collection schema", "list MongoDB… |
+| [monorepo-management](skills/monorepo-management/) | Master monorepo management with Turborepo, Nx, and pnpm workspaces to build efficient, scalable multi-package repositories with optimized… |
+| [moon-dev-trading-agents](skills/moon-dev-trading-agents/) | Master Moon Dev's Ai Agents Github with 48+ specialized agents, multi-exchange support, LLM abstraction, and autonomous trading… |
+| [multi-cloud-architecture](skills/multi-cloud-architecture/) | Design multi-cloud architectures using a decision framework to select and integrate services across AWS, Azure, and GCP. |
+| [multiqc-reporter](skills/multiqc-reporter/) | Aggregates QC reports from any bioinformatics tool outputs (FastQC, fastp, STAR, Picard, samtools, etc.) into |
+| [mystery-novel-conventions](skills/mystery-novel-conventions/) | 当用户提到悬疑、侦探、犯罪或悬念叙事时使用 - 提供类型规范、线索布置和推理小说的公平游戏原则 |
+| [n8n-mcp-tools-expert](skills/n8n-mcp-tools-expert/) | Expert guide for using n8n-mcp MCP tools effectively. |
+| [nanobanana-skill](skills/nanobanana-skill/) | Generate or edit images using Google Gemini API via nanobanana. |
+| [native-modules](skills/native-modules/) | Expert in React Native native modules, bridging JavaScript and native code, writing custom native modules, using Turbo Modules, Fabric,… |
+| [ncats-arax](skills/ncats-arax/) | Queries the NCATS Translator ARAX production API for bounded, typed, provenance-rich one-hop and endpoint-pinned two-hop biomedical… |
+| [ncbi-datasets](skills/ncbi-datasets/) | Download genomes, genes, virus sequences, and taxonomy data from NCBI using the datasets and dataformat CLI tools. |
+| [network-security-setup](skills/network-security-setup/) | Configure Claude Code sandbox network isolation with trusted domains, |
+| [nextflow](skills/nextflow/) | Build, run, and debug Nextflow data pipelines and nf-core workflows end to end. |
+| [nextjs-stripe-integration](skills/nextjs-stripe-integration/) | Add Stripe payment processing to Next.js projects. |
+| [nfcore-rnaseq-wrapper](skills/nfcore-rnaseq-wrapper/) | Wrapper skill for running nf-core/rnaseq bulk RNA-seq preprocessing from FASTQ or BAM inputs with strict preflight, reproducibility… |
+| [nfcore-sarek-wrapper](skills/nfcore-sarek-wrapper/) | ClawBio wrapper around nf-core/sarek 3.8.1 covering mapping through annotation for germline, tumor-only, and somatic paired analyses. |
+| [nfcore-scrnaseq-wrapper](skills/nfcore-scrnaseq-wrapper/) | Wrapper skill for running nf-core/scrnaseq 4.1.0 upstream single-cell RNA-seq preprocessing from FASTQ with strict preflight,… |
+| [nft-standards](skills/nft-standards/) | Implement NFT standards (ERC-721, ERC-1155) with proper metadata handling, minting strategies, and marketplace integration. |
+| [nodejs-backend-patterns](skills/nodejs-backend-patterns/) | Build production-ready Node.js backend services with Express/Fastify, implementing middleware patterns, error handling, authentication,… |
+| [nondominium-holochain-dna-dev](skills/nondominium-holochain-dna-dev/) | Specialized skill for nondominium Holochain DNA development, focusing on zome creation, entry patterns, integrity/coordinator architecture,… |
+| [notebooklm](skills/notebooklm/) | Use this skill to query your Google NotebookLM notebooks directly from Claude Code for source-grounded, citation-backed answers from Gemini. |
+| [novel-writer-workflow-guide](skills/novel-writer-workflow-guide/) | Use when user starts a novel project or asks how to organize their writing - guides through novel-writer's seven-step methodology and… |
+| [novelweave-workflow](skills/novelweave-workflow/) | 使用 NovelWeave 进行小说创作的完整工作流程，包括命令使用、最佳实践和高效创作技巧。适用于规划小说项目、组织创作过程或学习 NovelWeave 功能。 |
+| [nutrigx](skills/nutrigx/) | Personalised nutrition report from consumer genetic data (23andMe, AncestryDNA, VCF) — interrogates nutritionally-relevant |
+| [objection-pattern-detector](skills/objection-pattern-detector/) | Mine lost deal notes to identify recurring objection patterns. |
+| [omics-skill-builder](skills/omics-skill-builder/) | Load when scaffolding a NEW OmicsClaw skill from a natural-language request — generates the |
+| [omics-target-evidence-mapper](skills/omics-target-evidence-mapper/) | Aggregate public target-level evidence across omics and translational sources for research triage. |
+| [onboarding](skills/onboarding/) | Personalize COG for your workflow - creates profile, interests, and watchlist files with guided setup (run this first!) |
+| [onekgpd](skills/onekgpd/) | > |
+| [ontology-term-resolution](skills/ontology-term-resolution/) | Resolve free-text scientific labels to ontology term IDs and validate existing CURIEs against the EBI Ontology Lookup Service (OLS4). |
+| [openpiv](skills/openpiv/) | Particle Image Velocimetry (PIV) analysis with OpenPIV. |
+| [optimize-for-gpu](skills/optimize-for-gpu/) | GPU-accelerates scientific Python on NVIDIA hardware and verifies that the result is correct and faster. |
+| [orchestrator](skills/orchestrator/) | Load when routing a natural-language omics query to the correct domain skill across spatial |
+| [organ-aging-studio](skills/organ-aging-studio/) | >- |
+| [pacsomatic](skills/pacsomatic/) | Operator toolkit for nf-core/pacsomatic matched tumor-normal workflows from BAM inputs. |
+| [Pair-Programming](skills/Pair-Programming/) | AI-assisted pair programming with multiple modes (driver/navigator/switch), real-time verification, quality monitoring, and comprehensive… |
+| [paper-lookup](skills/paper-lookup/) | Search 11 academic literature APIs for papers, preprints, citations, and open-access full text, and return results with reproducible… |
+| [paperclip](skills/paperclip/) | Search and read full-text biomedical papers, FDA/PMDA/EMA regulatory documents, clinical trial registries, and UniProt/PDB/ChEMBL entries… |
+| [paperzilla](skills/paperzilla/) | Chat with your agent about projects, recommendations, and canonical papers in Paperzilla. |
+| [parallel-web](skills/parallel-web/) | Use Parallel CLI for web search, URL extraction, deep research, structured data enrichment, entity discovery, and recurring web monitoring. |
+| [patent-drafting](skills/patent-drafting/) |  |
+| [pathogen-variant-surveillance](skills/pathogen-variant-surveillance/) | Query live pathogen genomic surveillance data through the GenSpectrum LAPIS API to find which viral lineages are circulating now, how fast… |
+| [pathway-enricher](skills/pathway-enricher/) | Gene-set pathway enrichment analysis using Enrichr — queries KEGG, GO (BP/MF/CC), Reactome, WikiPathways, MSigDB, and Disease Ontology. |
+| [pathway-enrichment](skills/pathway-enrichment/) | Run pathway and gene-set enrichment analysis on gene lists or ranked gene data, then interpret the results. |
+| [payload](skills/payload/) | Use when working with Payload CMS projects (payload.config.ts, collections, fields, hooks, access control, Payload API). |
+| [payment-integration](skills/payment-integration/) | Expert payment integration specialist mastering payment gateway integration, PCI compliance, and financial transaction processing. |
+| [paypal-integration](skills/paypal-integration/) | Integrate PayPal payment processing with support for express checkout, subscriptions, and refund management. |
+| [pci-compliance](skills/pci-compliance/) | Implement PCI DSS compliance requirements for secure handling of payment card data and payment systems. |
+| [pennylane](skills/pennylane/) | Hardware-agnostic quantum ML framework with automatic differentiation. |
+| [performance-analysis](skills/performance-analysis/) | Comprehensive performance analysis, bottleneck detection, and optimization recommendations for Claude Flow swarms |
+| [pg-dump-Reference](skills/pg-dump-Reference/) | Consult PostgreSQL's pg_dump implementation for guidance on system catalog queries and schema extraction when implementing pgschema features |
+| [phi-handling](skills/phi-handling/) |  |
+| [phylogenetics-builder](skills/phylogenetics-builder/) | End-to-end ML phylogenetic tree inference — MSA, trimming, ModelFinder, IQ-TREE2/RAxML-NG. |
+| [pi-agent](skills/pi-agent/) | Build with and use Pi, the minimal terminal coding harness. |
+| [pinecone](skills/pinecone/) | Managed vector database for production AI applications. |
+| [pipeline-design](skills/pipeline-design/) |  |
+| [pkpd-modeling](skills/pkpd-modeling/) | Pharmacokinetic and pharmacodynamic modelling and simulation - non-compartmental analysis, compartmental and population PK, PK/PD and… |
+| [Playwright-Browser-Automation](skills/Playwright-Browser-Automation/) | Complete browser automation with Playwright. |
+| [Plugin-Settings](skills/Plugin-Settings/) | This skill should be used when the user asks about "plugin settings", "store plugin configuration", "user-configurable plugin", ".local.md… |
+| [Plugin-Structure](skills/Plugin-Structure/) | This skill should be used when the user asks to "create a plugin", "scaffold a plugin", "understand plugin structure", "organize plugin… |
+| [polars-bio](skills/polars-bio/) | High-performance genomic interval operations and bioinformatics file I/O on Polars DataFrames. |
+| [portfolio-roadmapping-bets](skills/portfolio-roadmapping-bets/) | Use when managing multiple initiatives across time horizons (now/next/later, H1/H2/H3), balancing risk vs return across portfolio, sizing… |
+| [positron-intake-rotation](skills/positron-intake-rotation/) | This skill should be used when handling issue intake rotation duties for the Positron repository. |
+| [positron-issue-creator](skills/positron-issue-creator/) | This skill should be used when drafting GitHub issues for the Positron repository. |
+| [postgres-migrations](skills/postgres-migrations/) | Comprehensive guide to PostgreSQL migrations - common errors, generated columns, full-text search, indexes, idempotent migrations, and best… |
+| [PostgreSQL-Syntax-Reference](skills/PostgreSQL-Syntax-Reference/) | Consult PostgreSQL's parser and grammar (gram.y) to understand SQL syntax, DDL statement structure, and parsing rules when implementing… |
+| [postgresql-table-design](skills/postgresql-table-design/) | Design a PostgreSQL-specific schema. |
+| [power-management](skills/power-management/) |  |
+| [pptx-generation](skills/pptx-generation/) |  |
+| [pre-write-checklist](skills/pre-write-checklist/) | Activates automatically before chapter writing to enforce the 9-item mandatory file reading checklist - prevents AI focus degradation in… |
+| [prepare-changelog](skills/prepare-changelog/) | Guidelines for preparing changelog entries for nextest releases following Keep a Changelog format |
+| [primekg](skills/primekg/) | Query the Precision Medicine Knowledge Graph (PrimeKG) for multiscale biological data including genes, drugs, diseases, phenotypes, and… |
+| [product-management](skills/product-management/) | Assist with core product management activities including writing PRDs, analyzing features, synthesizing user research, planning roadmaps,… |
+| [product-manager-toolkit](skills/product-manager-toolkit/) | Comprehensive toolkit for product managers including RICE prioritization, customer interview analysis, PRD templates, discovery frameworks,… |
+| [product-strategist](skills/product-strategist/) | Strategic product leadership toolkit for Head of Product including OKR cascade generation, market analysis, vision setting, and team… |
+| [project-planning](skills/project-planning/) | | |
+| [project-session-management](skills/project-session-management/) | | |
+| [prometheus-configuration](skills/prometheus-configuration/) | Set up Prometheus for comprehensive metric collection, storage, and monitoring of infrastructure and applications. |
+| [prompt-engineering-patterns](skills/prompt-engineering-patterns/) | Master advanced prompt engineering techniques to maximize LLM performance, reliability, and controllability in production. |
+| [prompt-improver](skills/prompt-improver/) | This skill enriches vague prompts with targeted research and clarification before execution. |
+| [proof-composer](skills/proof-composer/) | Validates entire engineering proof chain. |
+| [proteomics-clock](skills/proteomics-clock/) | Compute organ-specific biological age from Olink proteomic data using Goeminne et al. |
+| [proteomics-data-import](skills/proteomics-data-import/) | Load when ingesting a MaxQuant `proteinGroups.txt`, FragPipe `combined_protein.tsv`, DIA-NN |
+| [proteomics-de](skills/proteomics-de/) | Load when computing two-group differential protein abundance (group2 vs group1, log2FC + |
+| [proteomics-enrichment](skills/proteomics-enrichment/) | Load when running over-representation analysis (ORA) on a list of proteins via Fisher's exact |
+| [proteomics-identification](skills/proteomics-identification/) | Load when summarising peptide identifications (PSM count, unique peptide count, distinct |
+| [proteomics-ms-qc](skills/proteomics-ms-qc/) | Load when computing protein-table QC — proteins × samples count, missing-value rate, intensity |
+| [proteomics-ptm](skills/proteomics-ptm/) | Load when summarising PTM sites (phosphorylation, acetylation, ubiquitination, etc.) from |
+| [proteomics-quantification](skills/proteomics-quantification/) | Load when computing per-protein abundance from a peptide / PSM table via LFQ (intensity summation), |
+| [proteomics-structural](skills/proteomics-structural/) | Load when summarising cross-linking MS (XL-MS) results — intra/inter-protein link split, |
+| [protocol-video-matching](skills/protocol-video-matching/) | Real-time XR video vs. |
+| [protocol-writing](skills/protocol-writing/) |  |
+| [protocols-io](skills/protocols-io/) | Search, browse, and retrieve scientific protocols from protocols.io via REST API. |
+| [prp-core-runner](skills/prp-core-runner/) | Orchestrate complete PRP workflow from feature request to pull request. |
+| [pubmed-summariser](skills/pubmed-summariser/) | Search PubMed for a gene name or disease term and generate a structured research briefing of the top recent English-language |
+| [pufferlib](skills/pufferlib/) | Version-aware guidance for PufferLib reinforcement-learning environments, vectorization, policies, PuffeRL training, evaluation, and safe… |
+| [pymatgen](skills/pymatgen/) | Analyze, validate, convert, and transform materials structures and computed materials data with current pymatgen APIs, including local… |
+| [python-packaging](skills/python-packaging/) | Create distributable Python packages with proper project structure, setup.py/pyproject.toml, and publishing to PyPI. |
+| [python-testing-patterns](skills/python-testing-patterns/) | Implement comprehensive testing strategies with pytest, fixtures, mocking, and test-driven development. |
+| [qiskit](skills/qiskit/) | Build, simulate, transpile, and execute quantum circuits with Qiskit and IBM Quantum Runtime. |
+| [qutip](skills/qutip/) | Simulate and audit closed and open quantum-system models with QuTiP 5, including deterministic, trajectory, steady-state, spectral, and… |
+| [rag-implementation](skills/rag-implementation/) | Build Retrieval-Augmented Generation (RAG) systems for LLM applications with vector databases and semantic search. |
+| [rare-disease-rnaseq](skills/rare-disease-rnaseq/) | Blood RNA-seq expression-outlier detection for rare-disease diagnostics. |
+| [rare-high-impact-variants](skills/rare-high-impact-variants/) | >- |
+| [react-modernization](skills/react-modernization/) | Upgrade React applications to latest versions, migrate from class components to hooks, and adopt concurrent features. |
+| [react-native-expo](skills/react-native-expo/) | | |
+| [react-native-setup](skills/react-native-setup/) | Expert in React Native environment setup and configuration. |
+| [realtime-protocol-guidance-prompts](skills/realtime-protocol-guidance-prompts/) | Generates short, imperative guidance prompts for the next experimental step from current video frame and protocol context. |
+| [ReasoningBank-Intelligence](skills/ReasoningBank-Intelligence/) | Implement adaptive learning with ReasoningBank for pattern recognition, strategy optimization, and continuous improvement. |
+| [recombinator](skills/recombinator/) | Produce offspring genomes from parent pairs via meiotic recombination, mutation, and clinical evaluation |
+| [reference-ops](skills/reference-ops/) | Use to manage workflows, compliance, and measurement for customer references. |
+| [regulatory-submission](skills/regulatory-submission/) |  |
+| [relational-database-mcp-cloudbase](skills/relational-database-mcp-cloudbase/) | This is the required documentation for agents operating on the CloudBase Relational Database. |
+| [release-management](skills/release-management/) |  |
+| [relsa-severity-assessment](skills/relsa-severity-assessment/) | Multivariate severity assessment and humane endpoint prediction for laboratory animal studies using the RELSA (RELative Severity… |
+| [repomix](skills/repomix/) | Package entire code repositories into single AI-friendly files using Repomix. |
+| [reportlab](skills/reportlab/) | PDF generation toolkit. |
+| [reproducibility-checklist](skills/reproducibility-checklist/) |  |
+| [research](skills/research/) | Research libraries, APIs, and patterns using searchGitHub and Exa tools. |
+| [review-writing](skills/review-writing/) |  |
+| [reviewing-changes](skills/reviewing-changes/) | Android-specific code review workflow additions for Bitwarden Android. |
+| [Reviewing-Code](skills/Reviewing-Code/) | Systematically evaluate code changes for security, correctness, performance, and spec alignment. |
+| [reviewing-pr](skills/reviewing-pr/) | Use when reviewing pull requests with comprehensive code analysis, incremental or full review options, and constructive feedback - provides… |
+| [rnaseq-de](skills/rnaseq-de/) | Differential expression analysis for bulk RNA-seq and pseudo-bulk count matrices with QC, PCA, and contrast testing. |
+| [robot-protocol-step-generator](skills/robot-protocol-step-generator/) | Converts natural language or PDF protocol text into executable step sequences for Opentrons or PyLabRobot. |
+| [romance-novel-conventions](skills/romance-novel-conventions/) | Use when user mentions romance, love story, or relationship-focused narrative - provides genre conventions, pacing guidelines, and… |
+| [route-tester](skills/route-tester/) | Test authenticated routes in the your project using cookie-based authentication. |
+| [rowan](skills/rowan/) | Rowan is a cloud-native molecular modeling and medicinal-chemistry workflow platform with a Python API. |
+| [rr-solidity](skills/rr-solidity/) | Comprehensive Solidity smart contract development skill using Foundry framework. |
+| [rsc-data-optimizer](skills/rsc-data-optimizer/) | | |
+| [rtos-patterns](skills/rtos-patterns/) |  |
+| [run-nx-generator](skills/run-nx-generator/) | Run Nx generators with prioritization for workspace-plugin generators. |
+| [run-tests](skills/run-tests/) | > |
+| [safety-classification](skills/safety-classification/) |  |
+| [sales-comp-plan-designer](skills/sales-comp-plan-designer/) | Base/variable split recommendations, accelerators, decelerators, quota retirement methods, SPIFs, cost of sales tracking. |
+| [sample-qc-triage](skills/sample-qc-triage/) | Deterministic multi-sample QC triage for identity, sex, contamination, and batch-shift outliers |
+| [sast-configuration](skills/sast-configuration/) | Configure Static Application Security Testing (SAST) tools for automated vulnerability detection in application code. |
+| [sc-ambient-removal](skills/sc-ambient-removal/) | Load when removing ambient RNA contamination from droplet-based scRNA-seq using a simple |
+| [sc-batch-integration](skills/sc-batch-integration/) | Load when integrating multi-sample scRNA-seq with Harmony, scVI, scANVI, BBKNN, Scanorama, |
+| [sc-cell-annotation](skills/sc-cell-annotation/) | Load when assigning cell-type labels to a clustered scRNA AnnData via marker dictionaries, |
+| [sc-cell-communication](skills/sc-cell-communication/) | Load when computing cell-cell ligand-receptor communication on an annotated scRNA AnnData |
+| [sc-clustering](skills/sc-clustering/) | Load when building the neighbour graph, embedding (UMAP/t-SNE/diffmap/PHATE), and clustering |
+| [sc-consensus-clustering](skills/sc-consensus-clustering/) | Load when you want resolution-robust single-cell clusters on a preprocessed scRNA AnnData |
+| [sc-consensus-integration](skills/sc-consensus-integration/) | Load when you want a multi-sample single-cell (scRNA) clustering robust to the choice of |
+| [sc-consensus-pseudotime](skills/sc-consensus-pseudotime/) | Load when you want a single-cell pseudotime ordering robust to the choice of trajectory method |
+| [sc-count](skills/sc-count/) | Load when turning scRNA FASTQ (or existing CellRanger/STARsolo/SimpleAF/kb-python output) |
+| [sc-cytotrace](skills/sc-cytotrace/) | Load when computing per-cell differentiation potency / stemness scores from gene-expression |
+| [sc-de](skills/sc-de/) | Load when finding marker genes per cluster or comparing condition expression in single-cell |
+| [sc-differential-abundance](skills/sc-differential-abundance/) | Load when testing whether cell-type / cluster proportions or neighbourhood densities differ |
+| [sc-doublet-detection](skills/sc-doublet-detection/) | Load when annotating putative doublets in single-cell RNA-seq using Scrublet, DoubletDetection, |
+| [sc-drug-response](skills/sc-drug-response/) | Load when scoring drug sensitivity per cluster on an annotated scRNA AnnData via simple-correlation |
+| [sc-enrichment](skills/sc-enrichment/) | Load when running bulk-style pathway enrichment (ORA / GSEA / GSEA-R / GSVA-R) on a per-group |
+| [sc-fastq-qc](skills/sc-fastq-qc/) | Load when checking raw single-cell FASTQ read quality (Phred / GC / adapter / length) before |
+| [sc-filter](skills/sc-filter/) | Load when removing low-quality cells and lowly-detected genes from a single-cell AnnData |
+| [sc-gene-programs](skills/sc-gene-programs/) | Load when extracting gene programs (NMF / cNMF factorisation) and per-cell program usage |
+| [sc-grn](skills/sc-grn/) | Load when inferring TF → target gene regulatory networks on a normalised scRNA AnnData via |
+| [sc-in-silico-perturbation](skills/sc-in-silico-perturbation/) | Load when predicting in-silico gene knockout effects on a normalised scRNA AnnData via GRN-based |
+| [sc-integrate-cluster](skills/sc-integrate-cluster/) | Load when running a single batch-correction representation (none/Harmony/Scanorama/scVI) |
+| [sc-markers](skills/sc-markers/) | Load when ranking cluster-level marker genes from a clustered single-cell AnnData via Scanpy |
+| [sc-metacell](skills/sc-metacell/) | Load when aggregating single cells into metacells (sample-aware coarse-grained pseudo-cells) |
+| [sc-multi-count](skills/sc-multi-count/) | Load when merging multiple single-sample scRNA-seq count matrices (one per sample-from-sc-count) |
+| [sc-pathway-scoring](skills/sc-pathway-scoring/) | Load when computing per-cell pathway / gene-set scores on a normalised scRNA AnnData via |
+| [sc-perturb](skills/sc-perturb/) | Load when classifying perturbed vs non-perturbed cells in a Perturb-seq / CRISPR-screen scRNA |
+| [sc-perturb-prep](skills/sc-perturb-prep/) | Load when attaching cell-barcode → sgRNA assignments from a mapping TSV/CSV onto a Perturb-seq |
+| [sc-preprocessing](skills/sc-preprocessing/) | Load when normalising QC'd scRNA into a PCA-ready AnnData via scanpy / Seurat / SCTransform |
+| [sc-pseudotime](skills/sc-pseudotime/) | Load when ordering cells along a developmental trajectory in a normalised scRNA AnnData via |
+| [sc-qc](skills/sc-qc/) | Load when computing per-cell QC metrics (n_genes, total counts, mt%, ribo%) on a single-cell |
+| [sc-standardize-input](skills/sc-standardize-input/) | Load when an external single-cell h5ad/h5/loom/mtx needs to be canonicalised onto the OmicsClaw |
+| [sc-velocity](skills/sc-velocity/) | Load when computing RNA velocity vectors on a scRNA AnnData with spliced / unspliced layers |
+| [sc-velocity-prep](skills/sc-velocity-prep/) | Load when generating spliced / unspliced layers from Cell Ranger BAM, FASTQ, STARsolo output, |
+| [scatac-preprocessing](skills/scatac-preprocessing/) | Load when preprocessing a single-cell ATAC peak × cell AnnData via Signac-style TF-IDF + |
+| [scene-structure-techniques](skills/scene-structure-techniques/) | Use when structuring scenes or planning chapter content - provides scene-sequel framework, tension management, and beat-by-beat structure… |
+| [scholar-evaluation](skills/scholar-evaluation/) | Provide qualitative-first, evidence-traceable developmental review of scholarly works and audit low-stakes research-assessment rubrics with… |
+| [science-communication](skills/science-communication/) |  |
+| [scientific-diagram-generation](skills/scientific-diagram-generation/) |  |
+| [scrna-embedding](skills/scrna-embedding/) | Local scVI/scANVI-based single-cell latent embedding and batch-aware integration from raw-count .h5ad or 10x |
+| [SDK-Analytics-Installer](skills/SDK-Analytics-Installer/) | Use this skill when the user asks to install, configure, or set up @dotcms/analytics, sdk-analytics, analytics SDK, add analytics tracking,… |
+| [secrets-management](skills/secrets-management/) | Implement secure secrets management for CI/CD pipelines using Vault, AWS Secrets Manager, or native platform solutions. |
+| [secure-boot](skills/secure-boot/) |  |
+| [secure-ota](skills/secure-ota/) |  |
+| [security-audit-example](skills/security-audit-example/) | Example security audit skill demonstrating how to audit code for security vulnerabilities. |
+| [separation-of-concerns](skills/separation-of-concerns/) |  |
+| [sequential-thinking](skills/sequential-thinking/) | Use when complex problems require systematic step-by-step reasoning with ability to revise thoughts, branch into alternative approaches, or… |
+| [serena](skills/serena/) | This skill provides symbol-level code understanding and navigation using Language Server Protocol (LSP). |
+| [setting-detector](skills/setting-detector/) | Automatically detects story settings (genres, time periods, themes) based on keywords and activates corresponding knowledge bases - works… |
+| [setup-timescaledb-hypertables](skills/setup-timescaledb-hypertables/) | Step-by-step instructions for designing table schemas and setting up TimescaleDB with hypertables, indexes, compression, retention… |
+| [shadcn-management](skills/shadcn-management/) | | |
+| [shellcheck-configuration](skills/shellcheck-configuration/) | Master ShellCheck static analysis configuration and usage for shell script quality. |
+| [shopify](skills/shopify/) | Build Shopify applications, extensions, and themes using GraphQL/REST APIs, Shopify CLI, Polaris UI components, and Liquid templating. |
+| [shopify-api](skills/shopify-api/) | Complete API integration guide for Shopify including GraphQL Admin API, REST Admin API, Storefront API, Ajax API, OAuth authentication,… |
+| [shopify-app-dev](skills/shopify-app-dev/) | Custom Shopify app development using Shopify CLI, app architecture, OAuth authentication, app extensions, admin UI, Hydrogen/Remix… |
+| [shopify-debugging](skills/shopify-debugging/) | Complete debugging and troubleshooting guide for Shopify including Liquid errors, theme preview debugging, API error handling, JavaScript… |
+| [Siberian-Shamanic-Navigation](skills/Siberian-Shamanic-Navigation/) | Navigate through the original three-world shamanic technology. |
+| [Skill-Builder](skills/Skill-Builder/) | Create new Claude Code Skills with proper YAML frontmatter, progressive disclosure structure, and complete directory organization. |
+| [skill-creator](skills/skill-creator/) | Guide for creating effective skills. |
+| [skill-developer](skills/skill-developer/) | Create and manage Claude Code skills following Anthropic best practices. |
+| [Skill-Development](skills/Skill-Development/) | This skill should be used when the user wants to "create a skill", "add a skill to plugin", "write a new skill", "improve skill… |
+| [skill-navigator](skills/skill-navigator/) | The 100th skill! |
+| [skill-share](skills/skill-share/) | A skill that creates new Claude skills and automatically shares them on Slack using Rube for seamless team collaboration and skill… |
+| [skill-writer](skills/skill-writer/) | Guide users through creating Agent Skills for Claude Code. |
+| [slack-gif-creator](skills/slack-gif-creator/) | Toolkit for creating animated GIFs optimized for Slack, with validators for size constraints and composable animation primitives. |
+| [slo-implementation](skills/slo-implementation/) | Define and implement Service Level Indicators (SLIs) and Service Level Objectives (SLOs) with error budgets and alerting. |
+| [smart-contract-generator](skills/smart-contract-generator/) | Generates Solidity smart contracts with security best practices (ERC-20, ERC-721, ERC-1155, custom). |
+| [software-crypto-web3](skills/software-crypto-web3/) | Production-grade blockchain and Web3 development with Solidity (Ethereum/EVM), Rust (Solana), CosmWasm (Cosmos), including smart contract… |
+| [solidity-security](skills/solidity-security/) | Master smart contract security best practices to prevent common vulnerabilities and implement secure Solidity patterns. |
+| [soul2dna](skills/soul2dna/) | Compile SOUL.md character profiles into synthetic diploid genomes (.genome.json) via trait-to-allele mapping |
+| [sparc-methodology](skills/sparc-methodology/) | SPARC (Specification, Pseudocode, Architecture, Refinement, Completion) comprehensive development methodology with multi-agent orchestration |
+| [spatial-annotate](skills/spatial-annotate/) | Load when assigning per-spot cell-type labels on a spatial AnnData via marker-gene scoring |
+| [spatial-cnv](skills/spatial-cnv/) | Load when inferring copy-number variation per spot on a preprocessed spatial AnnData with |
+| [spatial-communication](skills/spatial-communication/) | Load when computing ligand-receptor cell-cell communication on a preprocessed spatial AnnData |
+| [spatial-condition](skills/spatial-condition/) | Load when comparing two or more experimental conditions (treatment vs control) on a multi-sample |
+| [spatial-de](skills/spatial-de/) | Load when ranking spatial cluster markers or comparing two spatial groups in spatial transcriptomics. |
+| [spatial-deconv](skills/spatial-deconv/) | Load when deconvolving spot-level cell-type proportions on a Visium-style spatial AnnData |
+| [spatial-domains](skills/spatial-domains/) | Load when detecting tissue domains / niches on a preprocessed spatial AnnData via Leiden |
+| [spatial-enrichment](skills/spatial-enrichment/) | Load when running pathway / gene-set enrichment per cluster on a preprocessed spatial AnnData |
+| [spatial-genes](skills/spatial-genes/) | Load when ranking spatially variable genes (SVGs) on a preprocessed spatial AnnData via Moran's |
+| [spatial-integrate](skills/spatial-integrate/) | Load when removing batch effects across multiple spatial samples on a multi-batch spatial |
+| [spatial-microenvironment-subset](skills/spatial-microenvironment-subset/) | Load when extracting a niche / microenvironment subset around a center cell-type by spatial |
+| [spatial-preprocess](skills/spatial-preprocess/) | Load when running the foundational spatial transcriptomics QC + filtering + normalisation |
+| [spatial-raw-processing](skills/spatial-raw-processing/) | Load when converting spatial transcriptomics raw FASTQ pairs through ST-Pipeline into a `raw_counts.h5ad` |
+| [spatial-register](skills/spatial-register/) | Load when aligning multiple spatial slices into a common coordinate frame on a multi-slice |
+| [spatial-statistics](skills/spatial-statistics/) | Load when running spatial autocorrelation / hotspot / co-occurrence / neighbourhood-enrichment |
+| [spatial-trajectory](skills/spatial-trajectory/) | Load when inferring pseudotime / lineage trajectories on a preprocessed spatial AnnData via |
+| [spatial-velocity](skills/spatial-velocity/) | Load when estimating RNA velocity on a spatial AnnData with `layers["spliced"]` + `layers["unspliced"]` |
+| [spec-kit-skill](skills/spec-kit-skill/) | GitHub Spec-Kit integration for constitution-based spec-driven development. |
+| [sql](skills/sql/) | Run SQL queries against the WordPress development database. |
+| [sql-optimization-patterns](skills/sql-optimization-patterns/) | Master SQL query optimization, indexing strategies, and EXPLAIN analysis to dramatically improve database performance and eliminate slow… |
+| [sql-research](skills/sql-research/) | Guide for researching SQL syntax and behavior for database backends. |
+| [sql-translation](skills/sql-translation/) | Guide for adding SQL function translations to dbplyr backends. |
+| [stable-baselines3](skills/stable-baselines3/) | Production-ready reinforcement learning algorithms (PPO, SAC, DQN, TD3, DDPG, A2C) with scikit-learn-like API. |
+| [state-machines](skills/state-machines/) |  |
+| [static-analysis](skills/static-analysis/) |  |
+| [statistical-power](skills/statistical-power/) | Sample-size and statistical power calculations for planning studies. |
+| [statistics](skills/statistics/) |  |
+| [story-explanation](skills/story-explanation/) | Create compelling story-format summaries using UltraThink to find the best narrative framing. |
+| [stripe-integration](skills/stripe-integration/) | Implement Stripe payment processing for robust, PCI-compliant payment flows including checkout, subscriptions, and webhooks. |
+| [student-success-scorecard](skills/student-success-scorecard/) | Metrics framework for monitoring engagement, progression, and completion. |
+| [superpowers-lab](skills/superpowers-lab/) | Experimental Claude Code skills extending capabilities with new techniques for interactive CLI tools, tmux automation, and advanced… |
+| [swapper-integration](skills/swapper-integration/) | Integrate new DEX aggregators, swappers, or bridge protocols (like Bebop, Portals, Jupiter, 0x, 1inch, etc.) into ShapeShift Web. |
+| [Swarm-Orchestration](skills/Swarm-Orchestration/) | Orchestrate multi-agent swarms with agentic-flow for parallel task execution, dynamic topology, and intelligent coordination. |
+| [sympy](skills/sympy/) | Use when you need exact symbolic math in Python — algebra, calculus, equation solving, symbolic linear algebra, or code generation via… |
+| [system-createcli](skills/system-createcli/) | Generate production-quality TypeScript CLIs with full documentation, error handling, and best practices. |
+| [tamarind](skills/tamarind/) | Access a collection of open-source molecular design and structural biology tools on the Tamarind Bio platform, via its REST API or MCP… |
+| [target-validation-scorer](skills/target-validation-scorer/) | Evidence-grounded target validation scoring with GO/NO-GO decisions for drug discovery campaigns |
+| [task-generator](skills/task-generator/) | | |
+| [taste-check](skills/taste-check/) | Review code using Linus Torvalds' "good taste" philosophy. |
+| [tauri](skills/tauri/) | Tauri framework for building cross-platform desktop and mobile apps. |
+| [template-skill](skills/template-skill/) | Replace with description of the skill and when Claude should use it. |
+| [temporal-python-testing](skills/temporal-python-testing/) | Test Temporal workflows with pytest, time-skipping, and mocking strategies. |
+| [terraform-module-library](skills/terraform-module-library/) | Build reusable Terraform modules for AWS, Azure, and GCP infrastructure following infrastructure-as-code best practices. |
+| [test-docs](skills/test-docs/) |  |
+| [testing](skills/testing/) | Run and troubleshoot tests for DBHub, including unit tests, integration tests with Testcontainers, and database-specific tests. |
+| [testing-anti-patterns](skills/testing-anti-patterns/) | Use when writing or changing tests, adding mocks, or tempted to add test-only methods to production code - prevents testing mock behavior,… |
+| [Testing-Code](skills/Testing-Code/) | Write automated tests for features, validate functionality against acceptance criteria, and ensure code coverage. |
+| [theme-factory](skills/theme-factory/) | Toolkit for styling artifacts with a theme. |
+| [threat-modeling](skills/threat-modeling/) |  |
+| [tiny-rtos](skills/tiny-rtos/) |  |
+| [todowrite-orchestration](skills/todowrite-orchestration/) | Track progress in multi-phase workflows with TodoWrite. |
+| [tooluniverse](skills/tooluniverse/) | Use this skill when working with scientific research tools and workflows across bioinformatics, cheminformatics, genomics, structural… |
+| [traceability](skills/traceability/) |  |
+| [training-log-analyzer](skills/training-log-analyzer/) | Track workouts, stats, progress over time. |
+| [ts-agent-sdk](skills/ts-agent-sdk/) | | |
+| [turingdb-graph](skills/turingdb-graph/) | Build, query, and analyse biomedical knowledge graphs in TuringDB, a columnar graph database with git-like versioning. |
+| [typescript-advanced-types](skills/typescript-advanced-types/) | Master TypeScript's advanced type system including generics, conditional types, mapped types, template literals, and utility types for… |
+| [typescript-review](skills/typescript-review/) | Review TypeScript and JavaScript code changes for compliance with Metabase coding standards, style violations, and code quality issues. |
+| [typescript-write](skills/typescript-write/) | Write TypeScript and JavaScript code following Metabase coding standards and best practices. |
+| [ui-styling](skills/ui-styling/) | Create beautiful, accessible user interfaces with shadcn/ui components (built on Radix UI + Tailwind), Tailwind CSS utility-first styling,… |
+| [ukb-ppp-region-fetch](skills/ukb-ppp-region-fetch/) | | |
+| [uncertainty-and-units](skills/uncertainty-and-units/) | Track physical units and propagate measurement uncertainty in scientific calculations using pint and uncertainties. |
+| [unit-testing](skills/unit-testing/) |  |
+| [Universal-Wisdom-Weaving](skills/Universal-Wisdom-Weaving/) | Deep dive into specific wisdom traditions (Hebrew, Aramaic, Buddhist, Hermetic, Ubuntu, Shamanic) showing how each discovered Pattern Space… |
+| [usb-medical](skills/usb-medical/) |  |
+| [user-file-ops](skills/user-file-ops/) | Simple operations on user-provided text files including summarization. |
+| [usfiscaldata](skills/usfiscaldata/) | Query the U.S. |
+| [using-tmux-for-interactive-commands](skills/using-tmux-for-interactive-commands/) | Use when you need to run interactive CLI tools (vim, git rebase -i, Python REPL, etc.) that require real-time input/output - provides… |
+| [uv-package-manager](skills/uv-package-manager/) | Master the uv package manager for fast Python dependency management, virtual environments, and modern Python project workflows. |
+| [Validate-with-Database](skills/Validate-with-Database/) | Connect to live PostgreSQL database to validate schema assumptions, compare pg_dump vs pgschema output, and query system catalogs… |
+| [variant-annotation](skills/variant-annotation/) | Annotate VCF variants with Ensembl VEP REST, ClinVar significance, gnomAD/population frequency context, and prioritized |
+| [vendor-implementation](skills/vendor-implementation/) | 基于Hyperliquid成功实现经验，为新交易所供应商提供Yuan框架集成指南。使用此技能当需要为新的交易所创建供应商实现，包括项目结构设计、API集成、核心服务实现和最佳实践。适用于交易所API集成、金融系统开发、微服务架构设计。 |
+| [venue-templates](skills/venue-templates/) | Prepare journal manuscripts, conference papers, research posters, and grant documents using venue-specific formatting guidance and bundled… |
+| [Verification-Quality-Assurance](skills/Verification-Quality-Assurance/) | Comprehensive truth scoring, code quality verification, and automatic rollback system with 0.95 accuracy threshold for ensuring… |
+| [Vibe-Calibration-Protocol](skills/Vibe-Calibration-Protocol/) | Translate consciousness navigation into user's native language. |
+| [video-downloader](skills/video-downloader/) | Downloads videos from YouTube and other platforms for offline viewing, editing, or archival. |
+| [Video-Processor](skills/Video-Processor/) | Process video files with audio extraction, format conversion (mp4, webm), and Whisper transcription. |
+| [visualization](skills/visualization/) |  |
+| [voice-command-to-skill](skills/voice-command-to-skill/) | Maps natural language voice commands to concrete LabClaw skill invocations. |
+| [waypoint-bio](skills/waypoint-bio/) | Use when working with Outpost Bio's open microbiome foundation models - the Waypoint checkpoints (Waypoint-6m, Waypoint-45m,… |
+| [web-frameworks](skills/web-frameworks/) | Build modern full-stack web applications with Next.js (App Router, Server Components, RSC, PPR, SSR, SSG, ISR), Turborepo (monorepo… |
+| [web-research](skills/web-research/) | Use this skill for requests related to web research; it provides a structured approach to conducting comprehensive web research |
+| [web3-testing](skills/web3-testing/) | Test smart contracts comprehensively using Hardhat and Foundry with unit tests, integration tests, and mainnet forking. |
+| [webapp-testing](skills/webapp-testing/) | Toolkit for interacting with and testing local web applications using Playwright. |
+| [wes-clinical-report-en](skills/wes-clinical-report-en/) | Generates professional clinical PDF reports in English from WES (Whole Exome Sequencing) data with clinical interpretation |
+| [wes-clinical-report-es](skills/wes-clinical-report-es/) | Generates professional clinical PDF reports in Spanish from WES (Whole Exome Sequencing) data with clinical interpretation, |
+| [wgs-prs](skills/wgs-prs/) | End-to-end WGS to polygenic risk score pipeline. |
+| [what-if-oracle](skills/what-if-oracle/) | Run structured What-If scenario analysis with 4–6 branch possibility exploration (best, likely, worst, wild card, contrarian, second-order). |
+| [Wheels-Migration-Generator](skills/Wheels-Migration-Generator/) | Generate database-agnostic Wheels migrations for creating tables, altering schemas, and managing database changes. |
+| [wifi-medical](skills/wifi-medical/) |  |
+| [woocommerce-code-review](skills/woocommerce-code-review/) | Review WooCommerce code changes for coding standards compliance. |
+| [woocommerce-dev-cycle](skills/woocommerce-dev-cycle/) | Run tests, linting, and quality checks for WooCommerce development. |
+| [workflow-interactive-dev](skills/workflow-interactive-dev/) | 用于开发 FastGPT 工作流中的交互响应。详细说明了交互节点的架构、开发流程和需要修改的文件。 |
+| [workflow-management](skills/workflow-management/) | Create, debug, or modify QStash workflows for data updates and social media posting in the API service. |
+| [workflow-orchestration-patterns](skills/workflow-orchestration-patterns/) | Design durable workflows with Temporal for distributed systems. |
+| [writing](skills/writing/) |  |
+| [Writing-Hookify-Rules](skills/Writing-Hookify-Rules/) | This skill should be used when the user asks to "create a hookify rule", "write a hook rule", "configure hookify", "add a hookify rule", or… |
+| [xena-tcga-gene-query](skills/xena-tcga-gene-query/) | >- |
+| [zapier-workflows](skills/zapier-workflows/) | Manage and trigger pre-built Zapier workflows and MCP tool orchestration. |
+

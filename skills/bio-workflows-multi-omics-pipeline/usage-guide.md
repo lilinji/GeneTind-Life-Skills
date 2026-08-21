@@ -1,16 +1,3 @@
-<!--
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
--->
-
 # Multi-omics Integration Pipeline Usage Guide
 
 ## Overview
@@ -58,7 +45,7 @@ Tell your AI agent what you want to do:
 
 ## Required Inputs
 
-1. **Normalized data matrices** - One per modality (samples × features)
+1. **Normalized data matrices** - One per modality (samples x features)
 2. **Sample metadata** - Conditions, outcomes, covariates
 3. **Feature annotations** - Gene names, protein IDs, metabolite names
 
@@ -141,7 +128,7 @@ Tell your AI agent what you want to do:
 |-----------|-------------|-------|
 | ncomp | 2-5 | Tune via CV |
 | keepX | 10-100 | Tune per modality |
-| design | 0.1 | Low correlation between blocks |
+| design | 0.1 | Tutorial starting value, not a default; higher (~0.5-1) favors correlated blocks over prediction |
 
 ### SNF
 | Parameter | Recommended | Notes |
@@ -206,13 +193,10 @@ Tell your AI agent what you want to do:
 - **Normalization**: Pre-normalize each modality separately before integration
 - **Missing views**: MOFA2 handles missing views better than DIABLO
 - **Feature selection**: Select top variable features per modality to reduce noise
-- **Interpretation**: Run pathway enrichment on top-weighted features per factor
+- **Interpretation**: Run pathway enrichment on top-weighted features per factor; use all features in the view as background (not the full genome), and simplify() GO results to remove redundant terms
 
 ## References
 
 - MOFA2: doi:10.1186/s13059-020-02015-1
 - mixOmics: doi:10.1371/journal.pcbi.1005752
 - SNF: doi:10.1038/nmeth.2810
-
-
-<!-- AUTHOR_SIGNATURE: 9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE -->

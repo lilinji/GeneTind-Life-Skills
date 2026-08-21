@@ -1,4 +1,5 @@
 #!/bin/bash
+# Reference: Salmon 1.10+, fastp 0.23+, kallisto 0.50+, pandas 2.2+ | Verify API if version differs
 # Salmon quantification workflow
 
 TRANSCRIPTOME="Homo_sapiens.GRCh38.cdna.all.fa"
@@ -22,12 +23,12 @@ for r1 in *_R1.fastq.gz; do
 
     if [ ! -d "${sample}_quant" ]; then
         echo "Quantifying $sample..."
+        # selective alignment is the default since Salmon 1.0.0; --validateMappings is a no-op
         salmon quant -i $INDEX -l A \
             -1 $r1 -2 $r2 \
             -o ${sample}_quant \
             -p $THREADS \
-            --gcBias --seqBias \
-            --validateMappings
+            --gcBias --seqBias
     fi
 done
 

@@ -1,14 +1,5 @@
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
 '''Generate bootstrap consensus tree from alignment'''
+# Reference: biopython 1.83+ | Verify API if version differs
 
 from Bio import Phylo
 from Bio.Phylo.TreeConstruction import DistanceCalculator, DistanceTreeConstructor
@@ -26,7 +17,7 @@ sequences = [
 ]
 alignment = MultipleSeqAlignment(sequences)
 
-calculator = DistanceCalculator('identity')
+calculator = DistanceCalculator('identity')   # identity-only p-distance; ape dist.dna needed for model correction
 constructor = DistanceTreeConstructor(calculator, 'nj')
 
 print('Building bootstrap consensus (50 replicates)...')
@@ -36,8 +27,5 @@ consensus_tree.ladderize()
 print('\nMajority Rule Consensus Tree:')
 Phylo.draw_ascii(consensus_tree)
 
-# Expected output: Bootstrap values appear as branch confidences (0-100%)
-# Interpretation: <50 = weak, 50-70 = moderate, 70-90 = good, >90 = strong support
-# For publication: typically require >70% bootstrap support to report a clade
-
-__AUTHOR_SIGNATURE__ = "9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE"
+# Bootstrap values appear as branch confidences (0-100%): <50 weak, 50-70 moderate, 70-90 good, >90 strong.
+# Caveat: support is sampling PRECISION, not accuracy -- a bias in the distances reproduces every replicate.

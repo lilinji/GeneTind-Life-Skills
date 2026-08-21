@@ -1,32 +1,29 @@
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
+'''Prune taxa while preserving every surviving patristic distance.
 
-'''Prune taxa from a phylogenetic tree'''
+Dropping a tip leaves a degree-2 'knee' node; the correct behavior suppresses it
+and ADDS its branch length to the child so path lengths are conserved. Bio.Phylo
+prune does this by default. The script proves it by checking a pairwise distance
+before and after pruning.
+'''
+# Reference: biopython 1.83+ | Verify API if version differs
 
 from Bio import Phylo
 from io import StringIO
 
 tree_string = '((Human:0.1,Chimp:0.2):0.3,(Mouse:0.4,Rat:0.5):0.6,Zebrafish:1.0);'
-tree = Phylo.read(StringIO(tree_string), 'newick')
 
+tree = Phylo.read(StringIO(tree_string), 'newick')
 print('Original tree:')
 Phylo.draw_ascii(tree)
-print(f'Taxa: {[t.name for t in tree.get_terminals()]}')
 
-keep_taxa = {'Human', 'Chimp', 'Mouse'}
-for term in tree.get_terminals():
-    if term.name not in keep_taxa:
+dist_before = tree.distance('Human', 'Mouse')
+
+keep = {'Human', 'Mouse', 'Rat'}
+for term in list(tree.get_terminals()):
+    if term.name not in keep:
         tree.prune(term)
 
-print('\nAfter keeping only Human, Chimp, Mouse:')
+dist_after = tree.distance('Human', 'Mouse')
+print('\nAfter keeping only Human, Mouse, Rat:')
 Phylo.draw_ascii(tree)
-print(f'Taxa: {[t.name for t in tree.get_terminals()]}')
-
-__AUTHOR_SIGNATURE__ = "9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE"
+print(f'Human-Mouse distance: before={dist_before}, after={dist_after} (must be unchanged)')

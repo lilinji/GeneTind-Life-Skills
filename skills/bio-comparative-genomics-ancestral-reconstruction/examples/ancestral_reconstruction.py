@@ -1,14 +1,5 @@
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
 '''Ancestral sequence reconstruction'''
+# Reference: biopython 1.83+, iq-tree 2.2+, paml 4.10+ | Verify API if version differs
 
 import subprocess
 import os
@@ -231,5 +222,3 @@ if __name__ == '__main__':
     print('4. subprocess.run(["codeml", ctl])')
     print('5. ancestors = parse_rst_ancestors("rst")')
     print('6. probs = extract_site_probabilities("rst")')
-
-__AUTHOR_SIGNATURE__ = "9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE"

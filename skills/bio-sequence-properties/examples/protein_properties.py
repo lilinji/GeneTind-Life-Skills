@@ -1,14 +1,5 @@
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
 '''Protein sequence property calculations'''
+# Reference: biopython 1.83+ | Verify API if version differs
 from Bio.SeqUtils.ProtParam import ProteinAnalysis
 
 protein_seq = 'MAEGEITTFTALTEKFNLPPGNYKKPKLLYCSNGGHFLRILPDGTVDGTRDRSDQHIQLQLSAESVGEVYIKSTETGQYLAMDTSGLLYGSQTPSEECLFLERLEENHYNTYTSKKHAEKNWFVGMKNGKKIELKDLVSGFLAEKQGSPTFFGYMKFLSNSEIVVLPNNVAPNVRYIIQQYGFYHHVGTWNNNSHAKIGLIILYLNKEKTLFNNNVQNKRTSHLLSQMYDPKK'
@@ -53,9 +44,7 @@ print(f'Cystine bridges: {eps[1]} M^-1 cm^-1')
 
 # Amino acid composition (top 5)
 print('\n=== Amino Acid Composition (Top 5) ===')
-aa_pct = protein.amino_acids_percent
+aa_pct = protein.amino_acids_percent  # attribute returns percentages summing to 100
 sorted_aa = sorted(aa_pct.items(), key=lambda x: x[1], reverse=True)[:5]
 for aa, pct in sorted_aa:
-    print(f'{aa}: {pct * 100:.1f}%')
-
-__AUTHOR_SIGNATURE__ = "9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE"
+    print(f'{aa}: {pct:.1f}%')

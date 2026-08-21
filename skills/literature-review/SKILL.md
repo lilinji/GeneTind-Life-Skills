@@ -1,7 +1,17 @@
 ---
 name: literature-review
 description: Conduct comprehensive, systematic literature reviews using multiple academic databases (PubMed, arXiv, bioRxiv, Semantic Scholar, etc.). This skill should be used when conducting systematic literature reviews, meta-analyses, research synthesis, or comprehensive literature searches across biomedical, scientific, and technical domains. Creates professionally formatted markdown documents and PDFs with verified citations in multiple citation styles (APA, Nature, Vancouver, etc.).
-allowed-tools: [Read, Write, Edit, Bash]
+allowed-tools: Read Write Edit Bash
+license: MIT license
+metadata:
+  version: "1.7"
+  skill-author: K-Dense Inc.
+  openclaw:
+    primaryEnv: OPENROUTER_API_KEY
+    envVars:
+    - name: OPENROUTER_API_KEY
+      required: false
+      description: OpenRouter API key for the skill's LLM-powered steps.
 ---
 
 # Literature Review
@@ -10,7 +20,7 @@ allowed-tools: [Read, Write, Edit, Bash]
 
 Conduct systematic, comprehensive literature reviews following rigorous academic methodology. Search multiple literature databases, synthesize findings thematically, verify all citations for accuracy, and generate professional output documents in markdown and PDF formats.
 
-This skill integrates with multiple scientific skills for database access (gget, bioservices, datacommons-client) and provides specialized tools for citation verification, result aggregation, and document generation.
+This skill uses the **parallel-web skill** (`parallel-cli search`) as the primary web search tool for broad academic literature discovery, supplemented by specialized database access skills (gget, bioservices, datacommons-client). It provides specialized tools for citation verification, result aggregation, and document generation.
 
 ## When to Use This Skill
 
@@ -62,340 +72,36 @@ For detailed guidance on creating schematics, refer to the scientific-schematics
 
 ## Core Workflow
 
-Literature reviews follow a structured, multi-phase workflow:
-
-### Phase 1: Planning and Scoping
-
-1. **Define Research Question**: Use PICO framework (Population, Intervention, Comparison, Outcome) for clinical/biomedical reviews
-   - Example: "What is the efficacy of CRISPR-Cas9 (I) for treating sickle cell disease (P) compared to standard care (C)?"
-
-2. **Establish Scope and Objectives**:
-   - Define clear, specific research questions
-   - Determine review type (narrative, systematic, scoping, meta-analysis)
-   - Set boundaries (time period, geographic scope, study types)
-
-3. **Develop Search Strategy**:
-   - Identify 2-4 main concepts from research question
-   - List synonyms, abbreviations, and related terms for each concept
-   - Plan Boolean operators (AND, OR, NOT) to combine terms
-   - Select minimum 3 complementary databases
-
-4. **Set Inclusion/Exclusion Criteria**:
-   - Date range (e.g., last 10 years: 2015-2024)
-   - Language (typically English, or specify multilingual)
-   - Publication types (peer-reviewed, preprints, reviews)
-   - Study designs (RCTs, observational, in vitro, etc.)
-   - Document all criteria clearly
-
-### Phase 2: Systematic Literature Search
-
-1. **Multi-Database Search**:
-
-   Select databases appropriate for the domain:
-
-   **Biomedical & Life Sciences:**
-   - Use `gget` skill: `gget search pubmed "search terms"` for PubMed/PMC
-   - Use `gget` skill: `gget search biorxiv "search terms"` for preprints
-   - Use `bioservices` skill for ChEMBL, KEGG, UniProt, etc.
-
-   **General Scientific Literature:**
-   - Search arXiv via direct API (preprints in physics, math, CS, q-bio)
-   - Search Semantic Scholar via API (200M+ papers, cross-disciplinary)
-   - Use Google Scholar for comprehensive coverage (manual or careful scraping)
-
-   **Specialized Databases:**
-   - Use `gget alphafold` for protein structures
-   - Use `gget cosmic` for cancer genomics
-   - Use `datacommons-client` for demographic/statistical data
-   - Use specialized databases as appropriate for the domain
-
-2. **Document Search Parameters**:
-   ```markdown
-   ## Search Strategy
-
-   ### Database: PubMed
-   - **Date searched**: 2024-10-25
-   - **Date range**: 2015-01-01 to 2024-10-25
-   - **Search string**:
-     ```
-     ("CRISPR"[Title] OR "Cas9"[Title])
-     AND ("sickle cell"[MeSH] OR "SCD"[Title/Abstract])
-     AND 2015:2024[Publication Date]
-     ```
-   - **Results**: 247 articles
-   ```
-
-   Repeat for each database searched.
-
-3. **Export and Aggregate Results**:
-   - Export results in JSON format from each database
-   - Combine all results into a single file
-   - Use `scripts/search_databases.py` for post-processing:
-     ```bash
-     python search_databases.py combined_results.json \
-       --deduplicate \
-       --format markdown \
-       --output aggregated_results.md
-     ```
-
-### Phase 3: Screening and Selection
-
-1. **Deduplication**:
-   ```bash
-   python search_databases.py results.json --deduplicate --output unique_results.json
-   ```
-   - Removes duplicates by DOI (primary) or title (fallback)
-   - Document number of duplicates removed
-
-2. **Title Screening**:
-   - Review all titles against inclusion/exclusion criteria
-   - Exclude obviously irrelevant studies
-   - Document number excluded at this stage
-
-3. **Abstract Screening**:
-   - Read abstracts of remaining studies
-   - Apply inclusion/exclusion criteria rigorously
-   - Document reasons for exclusion
-
-4. **Full-Text Screening**:
-   - Obtain full texts of remaining studies
-   - Conduct detailed review against all criteria
-   - Document specific reasons for exclusion
-   - Record final number of included studies
-
-5. **Create PRISMA Flow Diagram**:
-   ```
-   Initial search: n = X
-   ├─ After deduplication: n = Y
-   ├─ After title screening: n = Z
-   ├─ After abstract screening: n = A
-   └─ Included in review: n = B
-   ```
-
-### Phase 4: Data Extraction and Quality Assessment
-
-1. **Extract Key Data** from each included study:
-   - Study metadata (authors, year, journal, DOI)
-   - Study design and methods
-   - Sample size and population characteristics
-   - Key findings and results
-   - Limitations noted by authors
-   - Funding sources and conflicts of interest
-
-2. **Assess Study Quality**:
-   - **For RCTs**: Use Cochrane Risk of Bias tool
-   - **For observational studies**: Use Newcastle-Ottawa Scale
-   - **For systematic reviews**: Use AMSTAR 2
-   - Rate each study: High, Moderate, Low, or Very Low quality
-   - Consider excluding very low-quality studies
-
-3. **Organize by Themes**:
-   - Identify 3-5 major themes across studies
-   - Group studies by theme (studies may appear in multiple themes)
-   - Note patterns, consensus, and controversies
-
-### Phase 5: Synthesis and Analysis
-
-1. **Create Review Document** from template:
-   ```bash
-   cp assets/review_template.md my_literature_review.md
-   ```
-
-2. **Write Thematic Synthesis** (NOT study-by-study summaries):
-   - Organize Results section by themes or research questions
-   - Synthesize findings across multiple studies within each theme
-   - Compare and contrast different approaches and results
-   - Identify consensus areas and points of controversy
-   - Highlight the strongest evidence
-
-   Example structure:
-   ```markdown
-   #### 3.3.1 Theme: CRISPR Delivery Methods
-
-   Multiple delivery approaches have been investigated for therapeutic
-   gene editing. Viral vectors (AAV) were used in 15 studies^1-15^ and
-   showed high transduction efficiency (65-85%) but raised immunogenicity
-   concerns^3,7,12^. In contrast, lipid nanoparticles demonstrated lower
-   efficiency (40-60%) but improved safety profiles^16-23^.
-   ```
-
-3. **Critical Analysis**:
-   - Evaluate methodological strengths and limitations across studies
-   - Assess quality and consistency of evidence
-   - Identify knowledge gaps and methodological gaps
-   - Note areas requiring future research
-
-4. **Write Discussion**:
-   - Interpret findings in broader context
-   - Discuss clinical, practical, or research implications
-   - Acknowledge limitations of the review itself
-   - Compare with previous reviews if applicable
-   - Propose specific future research directions
-
-### Phase 6: Citation Verification
-
-**CRITICAL**: All citations must be verified for accuracy before final submission.
-
-1. **Verify All DOIs**:
-   ```bash
-   python scripts/verify_citations.py my_literature_review.md
-   ```
-
-   This script:
-   - Extracts all DOIs from the document
-   - Verifies each DOI resolves correctly
-   - Retrieves metadata from CrossRef
-   - Generates verification report
-   - Outputs properly formatted citations
-
-2. **Review Verification Report**:
-   - Check for any failed DOIs
-   - Verify author names, titles, and publication details match
-   - Correct any errors in the original document
-   - Re-run verification until all citations pass
-
-3. **Format Citations Consistently**:
-   - Choose one citation style and use throughout (see `references/citation_styles.md`)
-   - Common styles: APA, Nature, Vancouver, Chicago, IEEE
-   - Use verification script output to format citations correctly
-   - Ensure in-text citations match reference list format
-
-### Phase 7: Document Generation
-
-1. **Generate PDF**:
-   ```bash
-   python scripts/generate_pdf.py my_literature_review.md \
-     --citation-style apa \
-     --output my_review.pdf
-   ```
-
-   Options:
-   - `--citation-style`: apa, nature, chicago, vancouver, ieee
-   - `--no-toc`: Disable table of contents
-   - `--no-numbers`: Disable section numbering
-   - `--check-deps`: Check if pandoc/xelatex are installed
-
-2. **Review Final Output**:
-   - Check PDF formatting and layout
-   - Verify all sections are present
-   - Ensure citations render correctly
-   - Check that figures/tables appear properly
-   - Verify table of contents is accurate
-
-3. **Quality Checklist**:
-   - [ ] All DOIs verified with verify_citations.py
-   - [ ] Citations formatted consistently
-   - [ ] PRISMA flow diagram included (for systematic reviews)
-   - [ ] Search methodology fully documented
-   - [ ] Inclusion/exclusion criteria clearly stated
-   - [ ] Results organized thematically (not study-by-study)
-   - [ ] Quality assessment completed
-   - [ ] Limitations acknowledged
-   - [ ] References complete and accurate
-   - [ ] PDF generates without errors
-
-## Database-Specific Search Guidance
-
-### PubMed / PubMed Central
-
-Access via `gget` skill:
-```bash
-# Search PubMed
-gget search pubmed "CRISPR gene editing" -l 100
-
-# Search with filters
-# Use PubMed Advanced Search Builder to construct complex queries
-# Then execute via gget or direct Entrez API
-```
-
-**Search tips**:
-- Use MeSH terms: `"sickle cell disease"[MeSH]`
-- Field tags: `[Title]`, `[Title/Abstract]`, `[Author]`
-- Date filters: `2020:2024[Publication Date]`
-- Boolean operators: AND, OR, NOT
-- See MeSH browser: https://meshb.nlm.nih.gov/search
-
-### bioRxiv / medRxiv
-
-Access via `gget` skill:
-```bash
-gget search biorxiv "CRISPR sickle cell" -l 50
-```
-
-**Important considerations**:
-- Preprints are not peer-reviewed
-- Verify findings with caution
-- Check if preprint has been published (CrossRef)
-- Note preprint version and date
-
-### arXiv
-
-Access via direct API or WebFetch:
-```python
-# Example search categories:
-# q-bio.QM (Quantitative Methods)
-# q-bio.GN (Genomics)
-# q-bio.MN (Molecular Networks)
-# cs.LG (Machine Learning)
-# stat.ML (Machine Learning Statistics)
-
-# Search format: category AND terms
-search_query = "cat:q-bio.QM AND ti:\"single cell sequencing\""
-```
-
-### Semantic Scholar
-
-Access via direct API (requires API key, or use free tier):
-- 200M+ papers across all fields
-- Excellent for cross-disciplinary searches
-- Provides citation graphs and paper recommendations
-- Use for finding highly influential papers
-
-### Specialized Biomedical Databases
-
-Use appropriate skills:
-- **ChEMBL**: `bioservices` skill for chemical bioactivity
-- **UniProt**: `gget` or `bioservices` skill for protein information
-- **KEGG**: `bioservices` skill for pathways and genes
-- **COSMIC**: `gget` skill for cancer mutations
-- **AlphaFold**: `gget alphafold` for protein structures
-- **PDB**: `gget` or direct API for experimental structures
-
-### Citation Chaining
-
-Expand search via citation networks:
-
-1. **Forward citations** (papers citing key papers):
-   - Use Google Scholar "Cited by"
-   - Use Semantic Scholar or OpenAlex APIs
-   - Identifies newer research building on seminal work
-
-2. **Backward citations** (references from key papers):
-   - Extract references from included papers
-   - Identify highly cited foundational work
-   - Find papers cited by multiple included studies
-
-## Citation Style Guide
-
-Detailed formatting guidelines are in `references/citation_styles.md`. Quick reference:
-
-### APA (7th Edition)
-- In-text: (Smith et al., 2023)
-- Reference: Smith, J. D., Johnson, M. L., & Williams, K. R. (2023). Title. *Journal*, *22*(4), 301-318. https://doi.org/10.xxx/yyy
-
-### Nature
-- In-text: Superscript numbers^1,2^
-- Reference: Smith, J. D., Johnson, M. L. & Williams, K. R. Title. *Nat. Rev. Drug Discov.* **22**, 301-318 (2023).
-
-### Vancouver
-- In-text: Superscript numbers^1,2^
-- Reference: Smith JD, Johnson ML, Williams KR. Title. Nat Rev Drug Discov. 2023;22(4):301-18.
-
-**Always verify citations** with verify_citations.py before finalizing.
+A literature review runs in seven phases, documented in full with commands and templates
+in [references/core_workflow.md](references/core_workflow.md):
+
+1. **Planning and scoping** — the question, inclusion and exclusion criteria, and scope.
+2. **Systematic literature search** — multi-database searching with recorded queries.
+3. **Screening and selection** — title/abstract then full-text screening with counts kept
+   for the PRISMA flow.
+4. **Data extraction and quality assessment** — structured extraction and risk-of-bias
+   or quality appraisal.
+5. **Synthesis and analysis** — thematic or quantitative synthesis across studies.
+6. **Citation verification** — every citation checked against the actual source.
+7. **Document generation** — assembling the review with a complete bibliography.
+
+Record every search string and date as you go: a review that cannot reproduce its own
+search is not systematic. Per-database search guidance and citation styles are in
+[references/search_and_citation.md](references/search_and_citation.md), and a full worked
+review is in [references/example_workflow.md](references/example_workflow.md).
 
 ## Best Practices
 
 ### Search Strategy
+1. **Start with parallel-web**: Use `parallel-cli search` with academic domains for initial broad coverage before querying specialized databases
+2. **Use multiple databases** (minimum 3): Ensures comprehensive coverage — parallel-web counts as one source
+3. **Include preprint servers**: Captures latest unpublished findings
+4. **Document everything**: Search strings, dates, result counts for reproducibility — save all parallel-cli output to `sources/`
+5. **Test and refine**: Run pilot searches, review results, adjust search terms
+6. **Sort by citations**: When available, sort search results by citation count to surface influential work first
+7. **Use parallel-cli extract**: Fetch full content from promising URLs found during search to verify relevance before full-text screening
+
+### Screening and Selection
 1. **Use multiple databases** (minimum 3): Ensures comprehensive coverage
 2. **Include preprint servers**: Captures latest unpublished findings
 3. **Document everything**: Search strings, dates, result counts for reproducibility
@@ -438,61 +144,14 @@ Detailed formatting guidelines are in `references/citation_styles.md`. Quick ref
 9. **Publication bias**: Only positive results published; note potential bias
 10. **Outdated search**: Field evolves rapidly; clearly state search date
 
-## Example Workflow
-
-Complete workflow for a biomedical literature review:
-
-```bash
-# 1. Create review document from template
-cp assets/review_template.md crispr_sickle_cell_review.md
-
-# 2. Search multiple databases using appropriate skills
-# - Use gget skill for PubMed, bioRxiv
-# - Use direct API access for arXiv, Semantic Scholar
-# - Export results in JSON format
-
-# 3. Aggregate and process results
-python scripts/search_databases.py combined_results.json \
-  --deduplicate \
-  --rank citations \
-  --year-start 2015 \
-  --year-end 2024 \
-  --format markdown \
-  --output search_results.md \
-  --summary
-
-# 4. Screen results and extract data
-# - Manually screen titles, abstracts, full texts
-# - Extract key data into the review document
-# - Organize by themes
-
-# 5. Write the review following template structure
-# - Introduction with clear objectives
-# - Detailed methodology section
-# - Results organized thematically
-# - Critical discussion
-# - Clear conclusions
-
-# 6. Verify all citations
-python scripts/verify_citations.py crispr_sickle_cell_review.md
-
-# Review the citation report
-cat crispr_sickle_cell_review_citation_report.json
-
-# Fix any failed citations and re-verify
-python scripts/verify_citations.py crispr_sickle_cell_review.md
-
-# 7. Generate professional PDF
-python scripts/generate_pdf.py crispr_sickle_cell_review.md \
-  --citation-style nature \
-  --output crispr_sickle_cell_review.pdf
-
-# 8. Review final PDF and markdown outputs
-```
-
 ## Integration with Other Skills
 
 This skill works seamlessly with other scientific skills:
+
+### Web Search & Extraction (parallel-web skill — PRIMARY)
+- **parallel-cli search**: Broad academic and general web search with domain filtering — use for initial scoping, finding papers, citation chaining, and supplementary searches
+- **parallel-cli extract**: Fetch full content from paper URLs, journal websites, and preprint servers — use for reading abstracts, extracting reference lists, and verifying paper details
+- **parallel-cli search --include-domains**: Academic-focused search across scholarly domains (arxiv.org, pubmed, nature.com, etc.)
 
 ### Database Access Skills
 - **gget**: PubMed, bioRxiv, COSMIC, AlphaFold, Ensembl, UniProt
@@ -512,6 +171,17 @@ This skill works seamlessly with other scientific skills:
 ### Writing Skills
 - **brand-guidelines**: Apply institutional branding to PDF
 - **internal-comms**: Adapt review for different audiences
+- **venue-templates**: Access venue-specific writing style guides when preparing reviews for publication
+
+### Venue-Specific Writing Styles
+
+When preparing a literature review for a specific journal, consult the **venue-templates** skill for writing style guidance:
+- `venue_writing_styles.md`: Master style comparison across venues
+- `nature_science_style.md`: Nature/Science flowing abstract style, story-driven structure
+- `cell_press_style.md`: Cell Press graphical abstracts, Highlights format
+- `medical_journal_styles.md`: NEJM/Lancet/JAMA structured abstracts, PRISMA compliance
+
+These guides help adapt your review's tone, abstract format, and structure to match the target venue's expectations.
 
 ## Resources
 
@@ -548,9 +218,17 @@ This skill works seamlessly with other scientific skills:
 
 ## Dependencies
 
+### Required CLI Tools
+```bash
+# parallel-cli (PRIMARY — for web search and URL extraction)
+curl -fsSL https://parallel.ai/install.sh | bash
+# Or: uv tool install "parallel-web-tools[cli]"
+# Authenticate: parallel-cli auth
+```
+
 ### Required Python Packages
 ```bash
-pip install requests  # For citation verification
+uv pip install requests  # For citation verification
 ```
 
 ### Required System Tools
@@ -574,11 +252,12 @@ python scripts/generate_pdf.py --check-deps
 This literature-review skill provides:
 
 1. **Systematic methodology** following academic best practices
-2. **Multi-database integration** via existing scientific skills
-3. **Citation verification** ensuring accuracy and credibility
-4. **Professional output** in markdown and PDF formats
-5. **Comprehensive guidance** covering the entire review process
-6. **Quality assurance** with verification and validation tools
-7. **Reproducibility** through detailed documentation requirements
+2. **Parallel-web powered search** using `parallel-cli search` for fast, broad academic literature discovery with scholarly domain filtering
+3. **Multi-database integration** via existing scientific skills (gget, bioservices, datacommons-client)
+4. **Citation verification** ensuring accuracy and credibility
+5. **Professional output** in markdown and PDF formats
+6. **Comprehensive guidance** covering the entire review process
+7. **Quality assurance** with verification and validation tools
+8. **Reproducibility** through detailed documentation requirements
 
 Conduct thorough, rigorous literature reviews that meet academic standards and provide comprehensive synthesis of current knowledge in any domain.

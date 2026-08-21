@@ -1,16 +1,3 @@
-<!--
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
--->
-
 # Alignment Indexing - Usage Guide
 
 ## Overview
@@ -71,13 +58,13 @@ Tell your AI agent what you want to do:
 ## Index Types
 
 ### BAI (BAM Index)
-Standard index for BAM files. Chromosomes must be < 512 Mbp.
+Standard index for BAM files. Chromosomes must be < 537 Mbp (2^29 bp).
 ```bash
 samtools index input.bam  # Creates input.bam.bai
 ```
 
 ### CSI (Coordinate-Sorted Index)
-For genomes with large chromosomes (> 512 Mbp).
+For genomes with large chromosomes (> 537 Mbp).
 ```bash
 samtools index -c input.bam  # Creates input.bam.csi
 ```
@@ -201,6 +188,3 @@ samtools view -H input.bam | grep "^@SQ"  # Check names
 - Check that index exists before using fetch() in pysam
 - Multi-threading (`-@ 8`) significantly speeds up large file indexing
 - Use idxstats for quick per-chromosome summaries without reading alignments
-
-
-<!-- AUTHOR_SIGNATURE: 9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE -->

@@ -1,3 +1,4 @@
+# Reference: Bowtie2 2.5.3+, MACS3 3.0+, bedtools 2.31+, fastp 0.23+, samtools 1.19+ | Verify API if version differs
 # ChIP-seq peak annotation with ChIPseeker
 
 library(ChIPseeker)
@@ -17,9 +18,9 @@ txdb <- TxDb.Hsapiens.UCSC.hg38.knownGene
 peaks <- readPeakFile(peak_file)
 cat('Total peaks:', length(peaks), '\n')
 
-# Annotate peaks
+# Annotate peaks (overlap='all' couples gene with overlapping feature; see chip-seq/peak-annotation)
 peak_anno <- annotatePeak(peaks, TxDb = txdb, annoDb = 'org.Hs.eg.db',
-                          tssRegion = c(-3000, 3000), verbose = FALSE)
+                          tssRegion = c(-3000, 3000), overlap = 'all', verbose = FALSE)
 
 # Visualizations
 pdf(file.path(output_dir, 'annotation_plots.pdf'), width = 10, height = 8)

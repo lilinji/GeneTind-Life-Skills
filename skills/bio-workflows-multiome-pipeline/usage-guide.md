@@ -1,16 +1,3 @@
-<!--
-# COPYRIGHT NOTICE
-# This file is part of the "Universal Biomedical Skills" project.
-# Copyright (c) 2026 MD BABU MIA, PhD <md.babu.mia@mssm.edu>
-# All Rights Reserved.
-#
-# This code is proprietary and confidential.
-# Unauthorized copying of this file, via any medium is strictly prohibited.
-#
-# Provenance: Authenticated by MD BABU MIA
-
--->
-
 # Multiome Pipeline - Usage Guide
 
 ## Overview
@@ -64,10 +51,34 @@ Tell your AI agent what you want to do:
 
 ## Tips
 
-- **LSI component 1**: Often depth-correlated, skip it
-- **WNN weights**: Check modality contribution per cluster
-- **Gene-peak links**: Helps identify regulatory elements
-- **Cell types**: Annotate using RNA markers primarily
+- **Paired-cell anchor**: Keep only barcodes passing QC in BOTH modalities; the surviving cell set is the intersection of RNA and ATAC filters
+- **ATAC doublets**: RNA-based callers miss ATAC doublets; add a fragment-based detector (AMULET) before the joint embedding
+- **WNN vs MultiVI**: WNN weights precomputed PCA + LSI per cell and needs both modalities present; MultiVI models RNA + ATAC counts jointly and handles batch and mosaic cells better
+- **Stage order**: Per-modality QC and doublet removal first, then WNN embedding, then clustering, then annotation
+- **Annotate from RNA**: Cell-type labels come from RNA markers; ATAC gene-activity scores approximate expression and inform regulatory state, not identity
+- **Condition comparisons**: Aggregate to pseudobulk per sample for DE, and test proportion shifts separately with a differential-abundance method
+- **LSI component 1**: Usually (not always) depth-correlated; confirm with DepthCor and drop whichever component correlates with depth (commonly `dims=2:30`)
+- **WNN weights**: Check modality contribution per cluster; ATAC sparseness can dominate noise
+- **Gene-peak links**: Signac LinkPeaks for direct correlation; for full ABC enhancer-gene see atac-seq/enhancer-gene-linking
+- **Cell types**: Annotate using RNA markers primarily; gene activity scores from ATAC are approximate
+- **cellranger-arc vs cellranger-atac**: Multiome (paired) requires cellranger-arc; barcode universes differ
+- **Per-cell TF activity**: chromVAR via `Signac::RunChromVAR` after AddMotifs; see atac-seq/motif-deviation
+- **Cis-regulatory inference**: Cicero on the ATAC assay or ArchR getCoAccessibility; see atac-seq/co-accessibility
 
+## Related Skills
 
-<!-- AUTHOR_SIGNATURE: 9a7f3c2e-MD-BABU-MIA-2026-MSSM-SECURE -->
+- single-cell/data-io - 10X, h5ad, RDS, and h5mu loading
+- single-cell/preprocessing - Per-modality QC and normalization
+- single-cell/doublet-detection - RNA-based and hashing doublet removal
+- single-cell/clustering - Cluster validation on the joint graph
+- single-cell/markers-annotation - Marker discovery and pseudobulk condition DE
+- single-cell/cell-annotation - Reference-based label transfer from the RNA modality
+- single-cell/differential-abundance - Test whether cell-type proportions shifted between conditions
+- single-cell/multimodal-integration - WNN, totalVI/MultiVI, and MOFA details
+- single-cell/scatac-analysis - ATAC-specific processing and AMULET fragment-based doublet detection
+- differential-expression/deseq2-basics - Pseudobulk condition DE engine for aggregated counts
+- atac-seq/single-cell-atac - Signac / ArchR / SnapATAC2 ecosystem decision
+- atac-seq/co-accessibility - Cicero / ArchR getCoAccessibility for cis-regulatory inference
+- atac-seq/enhancer-gene-linking - ABC, ENCODE-rE2G for enhancer-gene mapping
+- atac-seq/motif-deviation - chromVAR for per-cell TF motif activity
+- atac-seq/footprinting - scprinter for single-cell footprinting

@@ -1,4 +1,5 @@
 #!/bin/bash
+# Reference: cutadapt 4.4+, fastp 0.23+, matplotlib 3.8+ | Verify API if version differs
 # Preprocess small RNA-seq data for miRNA analysis
 
 INPUT=$1
@@ -11,6 +12,11 @@ SAMPLE=$(basename $INPUT .fastq.gz)
 
 echo "Processing: $SAMPLE"
 echo "Adapter: $ADAPTER"
+
+# Kit handling not shown here: NEXTflex 4N libraries need a second pass
+# (cutadapt -u 4 -u -4) AFTER adapter removal to strip the random spacer;
+# QIAseq UMI libraries need umi_tools extract before, and dedup after, alignment.
+# This invariant-end recipe trims the adapter only and does NOT PCR-deduplicate.
 
 # Step 1: Trim adapters and filter by size
 # -m 18: Minimum length - miRNAs are 18-25 nt, piRNAs 26-32 nt

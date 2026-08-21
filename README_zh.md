@@ -4,7 +4,7 @@
 
 **最大的开源医疗 AI 技能库，专为 GeneTind 框架设计。**
 
-_1000+ 个精选技能 · 临床医学 · 基因组学 · 药物发现 · 生物信息学 · 医疗器械_
+_1700+ 个精选技能 · 临床医学 · 基因组学 · 药物发现 · 生物信息学 · 医疗器械_
 
 [English](README.md) | [中文](#)
 
@@ -14,7 +14,7 @@ _1000+ 个精选技能 · 临床医学 · 基因组学 · 药物发现 · 生物
 
 ## 项目简介
 
-**GeneTind Life Skills** 是一个包含 **1000+ 个 AI Agent 技能**的精选集合，覆盖生物医学与临床研究的完整领域。这些技能专为 [OpenClaw](https://github.com/openclaw/openclaw) / [NanoClaw](https://github.com/qwibitai/nanoclaw) —— 基于 Claude 的个人 AI 助手框架 —— 设计，能将通用 AI 智能体转变为强大的医学与科研研究伙伴。
+**GeneTind Life Skills** 是一个包含 **1700+ 个 AI Agent 技能**的精选集合，覆盖生物医学与临床研究的完整领域。这些技能专为 [OpenClaw](https://github.com/openclaw/openclaw) / [NanoClaw](https://github.com/qwibitai/nanoclaw) —— 基于 Claude 的个人 AI 助手框架 —— 设计，能将通用 AI 智能体转变为强大的医学与科研研究伙伴。
 
 每个技能都是一个独立模块（`SKILL.md` 文件），它：
 

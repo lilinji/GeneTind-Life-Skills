@@ -4,7 +4,7 @@
 
 **The largest open-source medical AI skills library for GeneTind.**
 
-_1000+ curated skills · Clinical · Genomics · Drug Discovery · Bioinformatics · Medical Devices_
+_1700+ curated skills · Clinical · Genomics · Drug Discovery · Bioinformatics · Medical Devices_
 
 [English](#) | [中文](README_zh.md)
 
